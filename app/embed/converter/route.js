@@ -32,10 +32,22 @@
 
 import { parsePairSlug } from "@/lib/pairSlugs";
 import { getPairRate } from "@/lib/assetConversion";
-import { getUnifiedRates } from "@/lib/marketData";
+import { getUnifiedRates, RATES_REVALIDATE_SECONDS } from "@/lib/marketData";
 import { getSiteUrl } from "@/lib/siteUrl";
 
-export const revalidate = 3600; // matches lib/marketData.js's RATES_REVALIDATE_SECONDS
+// AUDIT FIX (Nov 2026 YMYL/trust pass): this used to be hardcoded to
+// 3600 with a comment claiming it "matches lib/marketData.js's
+// RATES_REVALIDATE_SECONDS" — true when it was written, but that
+// constant was later dropped to 300s (5 minutes; see its own comment
+// in lib/marketData.js) and this route's copy of it was never updated.
+// The drift meant this Route Handler's own rendered response could sit
+// cached for a full hour even on a crypto/metals pair whose underlying
+// rate had already refreshed several times underneath it, AND the
+// widget's footer text below unconditionally claimed "Rates refresh
+// hourly" regardless of asset class — the exact "5 minute vs hourly"
+// conflict this pass is fixing site-wide. Importing the real constant
+// instead of a second hardcoded copy means this can't drift again.
+export const revalidate = RATES_REVALIDATE_SECONDS;
 
 function escapeHtml(str) {
   return String(str)
@@ -91,6 +103,16 @@ export async function GET(request) {
   } catch {
     // rate stays null — the widget renders its "unavailable" state below.
   }
+
+  // AUDIT FIX: a flat "Rates refresh hourly" was true for a fiat/fiat
+  // pair (fiat is capped at FIAT_RATES_REVALIDATE_SECONDS, 1 hour — see
+  // lib/marketData.js) but understated how fresh a crypto or metals leg
+  // actually is (RATES_REVALIDATE_SECONDS, 5 minutes) — exactly the
+  // inconsistency this pass is resolving. Both classes are accurate at
+  // "hourly" as a worst case, but naming the real, faster cadence when
+  // it applies is more honest and more compelling.
+  const bothFiat = fromClass === "fiat" && toClass === "fiat";
+  const refreshLabel = bothFiat ? "Rates refresh hourly" : "Rates refresh every ~5 min";
 
   const rateDisplay = formatRate(rate);
   const dark = themeParam === "dark";
@@ -171,7 +193,7 @@ export async function GET(request) {
     </div>
     ${rateLineHtml}
     <div class="footer">
-      <span>Rates refresh hourly</span>
+      <span>${escapeHtml(refreshLabel)}</span>
       <a href="${escapeHtml(pairUrl)}" target="_blank" rel="noopener">Powered by OmniFin Portal</a>
     </div>
   </div>

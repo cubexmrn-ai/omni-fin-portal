@@ -134,6 +134,61 @@ export default function AboutContent() {
           </ul>
         </div>
 
+        {/* AUDIT FIX (Nov 2026 YMYL/trust pass): named editorial team +
+            methodology note, requested by the same audit pass that
+            added the matching byline to every /blog/[slug] post and
+            the "OmniFin Editorial & Market Research Team" entity to
+            the site's Article/Organization JSON-LD
+            (components/SiteStructuredData.jsx,
+            components/blog/BlogPostStructuredData.jsx). Hardcoded
+            (not run through t()) by the same convention as the "Why
+            OmniFin?" callout above — this is brand/trust identity
+            text meant to read identically everywhere it appears, not
+            a UI label that should vary by viewer language. No
+            fabricated individual names, degrees, or licenses are
+            claimed here — only what's actually true: a named internal
+            team and a real, describable review process. */}
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">
+            Editorial Team &amp; Methodology
+          </h2>
+          <p className="mt-2">
+            Guides and market notes on OmniFin Portal are researched, written, and reviewed by the{" "}
+            <strong className="font-semibold text-slate-700">
+              OmniFin Editorial &amp; Market Research Team
+            </strong>{" "}
+            — the people behind this site, not a byline borrowed from elsewhere. We are not
+            licensed financial advisors, and nothing here is individualized financial advice (see
+            our{" "}
+            <Link href="/disclaimer" className="font-medium text-brand-600 hover:text-brand-700">
+              disclaimer
+            </Link>
+            ) — our job is to get the numbers right and explain them plainly.
+          </p>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5">
+            <li>
+              Every formula, rate, and calculation referenced in a guide is one already used live
+              elsewhere on this site (our converters and calculators), not re-derived or invented
+              for that article.
+            </li>
+            <li>
+              Figures pulled from an outside source (a central bank report, a market data
+              provider, a third-party video) are attributed to that source and flagged as such,
+              rather than presented as OmniFin&apos;s own first-party research.
+            </li>
+            <li>
+              Guides are reviewed for accuracy against current data before publishing and
+              revisited when the underlying numbers move meaningfully — see each guide&apos;s own
+              &ldquo;Reviewed and updated&rdquo; date.
+            </li>
+            <li>
+              AI-assisted analysis and simulated figures are always labeled as such, never
+              presented as a live data feed or a human analyst&apos;s call — see the Transparency
+              section above.
+            </li>
+          </ul>
+        </div>
+
         <div>
           <h2 className="text-lg font-bold text-slate-900">{t("aboutCommunityHeading")}</h2>
           <p className="mt-2">{t("aboutCommunityDesc")}</p>

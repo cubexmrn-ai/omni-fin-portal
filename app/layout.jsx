@@ -15,7 +15,13 @@ import "./globals.css";
 const SITE_URL = getSiteUrl();
 const SITE_NAME = "OmniFin Portal";
 const SITE_DESCRIPTION =
-  "OmniFin Portal — a universal currency, crypto & metals converter supporting 140+ world currencies and major cryptocurrencies, a metals & commodities calculator (gold, silver, platinum, palladium, copper, crude oil), a worldwide unit converter, live market charts & AI-aggregated finance news, and trading & personal-finance calculators with a global Base Currency synced across every tool.";
+  // AUDIT FIX (Nov 2026 YMYL/trust pass): was "140+" here, which drifted
+  // out of sync with lib/currencies.js's actual count (144 — see that
+  // file's own header comment) and with the "144+" figure already used
+  // consistently on the homepage, /converters' FAQ, and every i18n
+  // locale's translated copy. This is the one place it had NOT been
+  // updated to match.
+  "OmniFin Portal — a universal currency, crypto & metals converter supporting 144+ world currencies and major cryptocurrencies, a metals & commodities calculator (gold, silver, platinum, palladium, copper, crude oil), a worldwide unit converter, live market charts & AI-aggregated finance news, and trading & personal-finance calculators with a global Base Currency synced across every tool.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

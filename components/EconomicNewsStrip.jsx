@@ -45,7 +45,14 @@ function EventChip({ event }) {
 }
 
 export default function EconomicNewsStrip() {
-  const events = getHighImpactUpcomingEvents(new Date(), 8);
+  // AUDIT FIX (Nov 2026): was capped at 8 — out of the ~17 High/Medium
+  // templates in lib/economicCalendar.js, 8 is a small enough pool that
+  // the infinite marquee's intentional "render the list twice" doubling
+  // (below) reads as the same handful of events looping rather than a
+  // genuinely varied ticker. 12 keeps the strip to real, near-term
+  // releases while giving the loop enough variety that it no longer
+  // feels like a stuck repeat.
+  const events = getHighImpactUpcomingEvents(new Date(), 12);
   if (events.length === 0) return null;
 
   return (

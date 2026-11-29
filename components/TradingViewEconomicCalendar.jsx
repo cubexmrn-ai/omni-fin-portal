@@ -63,7 +63,12 @@ export default function TradingViewEconomicCalendar({ theme = "light" }) {
       height: String(WIDGET_HEIGHT),
       locale: "en",
       importanceFilter: "-1,0,1",
-      countryFilter: "us,eu,gb,jp,au,ca,ch,cn",
+      // AUDIT FIX (Nov 2026): "nz" was missing here even though NZD is
+      // one of the tracked CALENDAR_CURRENCIES in lib/economicCalendar.js
+      // (the illustrative companion calendar just below this widget) —
+      // the mismatch meant this live widget's country set was narrower
+      // than what the rest of this page already claims to cover.
+      countryFilter: "us,eu,gb,jp,au,ca,ch,cn,nz",
     });
 
     widgetContainer.appendChild(widgetDiv);

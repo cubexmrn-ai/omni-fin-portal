@@ -31,6 +31,32 @@ const nextConfig = {
         destination: "https://www.omnifinportal.com/:path*",
         permanent: true,
       },
+      // AUDIT FIX (Nov 2026 YMYL/trust pass — keyword cannibalization):
+      // three /blog/[slug] pairs in lib/blogPosts.js each targeted the
+      // same search intent on two URLs; each narrower post's content
+      // was merged into its broader/newer sibling and the narrower
+      // slug removed from BLOG_POSTS (see that file's own AUDIT FIX
+      // comment, just above where "zakat-mixed-gold-cash-crypto-2026"
+      // used to sit). These three permanent redirects are what
+      // preserve every existing inbound link, bookmark, and indexed
+      // URL for the retired slugs — without them those URLs would
+      // 404 via app/blog/[slug]/page.jsx's notFound() instead of
+      // passing their link equity to the surviving pillar post.
+      {
+        source: "/blog/zakat-mixed-gold-cash-crypto-2026",
+        destination: "/blog/zakat-global-assets-nisab-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/home-loan-emi-mortgage-amortization-fixed-vs-floating",
+        destination: "/blog/mortgage-auto-loan-amortization-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/gold-jewelry-making-charges-tax-breakdown",
+        destination: "/blog/gold-making-charges-karat-purity-guide",
+        permanent: true,
+      },
     ];
   },
 };

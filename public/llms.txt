@@ -87,15 +87,12 @@ https://llmstxt.org/ for the convention this file follows.
   bolded formulas, and a structured FAQ.
 
 ### Zakat & Islamic Finance
-- How to Calculate Zakat on Mixed 22K/24K Gold, Cash, and Crypto in 2026: https://www.omnifinportal.com/blog/zakat-mixed-gold-cash-crypto-2026
 - How to Calculate Zakat on Assets Worldwide: Stocks, Crypto, Gold & Retirement Funds: https://www.omnifinportal.com/blog/zakat-global-assets-nisab-guide
 
 ### Loans & Mortgages
-- Understanding Home Loan EMI & Mortgage Amortization (Fixed vs Floating): https://www.omnifinportal.com/blog/home-loan-emi-mortgage-amortization-fixed-vs-floating
-- The Complete Guide to Mortgage & Auto Loan Interest: How Amortization Really Works: https://www.omnifinportal.com/blog/mortgage-auto-loan-amortization-guide
+- The Complete Guide to Mortgage, Auto Loan & EMI Interest: How Amortization Really Works: https://www.omnifinportal.com/blog/mortgage-auto-loan-amortization-guide
 
 ### Gold & Jewellery
-- Gold Jewelry Making Charges & Tax Breakdown: How Not to Get Overcharged: https://www.omnifinportal.com/blog/gold-jewelry-making-charges-tax-breakdown
 - Dollar-Cost Averaging vs. Panic-Selling Gold: What Past Drawdowns Teach Us: https://www.omnifinportal.com/blog/dollar-cost-averaging-vs-panic-selling-gold-drawdowns
 - Allocated vs. Unallocated Gold: Why How You Hold It Matters More Than Price: https://www.omnifinportal.com/blog/allocated-vs-unallocated-gold-custody-risk-guide
 - Understanding Gold Making Charges, Taxes & Karat Purity (24K vs 22K vs 18K): https://www.omnifinportal.com/blog/gold-making-charges-karat-purity-guide
@@ -109,7 +106,7 @@ https://llmstxt.org/ for the convention this file follows.
 ### Trading
 - How to Keep a Professional Trading Journal to Improve Win Rate: https://www.omnifinportal.com/blog/professional-trading-journal-improve-win-rate
 - How to Calculate Position Size and Risk-Reward Ratio Before Entering a Trade: https://www.omnifinportal.com/blog/position-size-risk-reward-ratio-before-trade
-- Risk-to-Reward Ratio & Position Sizing: The Mathematical Secret to Profitable Trading: https://www.omnifinportal.com/blog/risk-reward-position-sizing-guide
+- Risk-to-Reward Ratio & Position Sizing: The Math Behind Profitable Trading: https://www.omnifinportal.com/blog/risk-reward-position-sizing-guide
 
 ### Markets
 - Forex Session Correlations: How Gold (XAUUSD), DXY, and Oil Move Together: https://www.omnifinportal.com/blog/forex-session-correlations-gold-dxy-oil

@@ -257,7 +257,7 @@ const CONTRACT_SIZES = {
 // just because a network call didn't come back. Duplicated (not
 // imported) from lib/currencies.js's FALLBACK_RATES for the same
 // zero-imports reason explained at the top of this file — this is the
-// full 140+ currency set, so the "Account / Local Currency" picker
+// full 144+ currency set, so the "Account / Local Currency" picker
 // below is never more restrictive than the rest of the site's
 // dropdowns.
 const FALLBACK_RATES = {

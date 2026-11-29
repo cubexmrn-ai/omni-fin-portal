@@ -155,6 +155,17 @@ export async function generateMetadata({ params }) {
     description,
     path: `/ai-news/${item.slug}`,
     type: "article",
+    // AUDIT FIX (Nov 2026 YMYL/trust pass): the underlying headline is a
+    // third-party article this page comments on, not original OmniFin
+    // reporting (see this file's header comment) — hundreds of these
+    // syndicated/aggregated pages risk reading to Google as "scaled
+    // content abuse" or low-value content ahead of AdSense review. The
+    // page itself stays fully live and linkable for human visitors,
+    // social sharing, and internal navigation (no change there); this
+    // only asks Google not to index the individual permalink while
+    // still following its links. The /ai-news hub itself is unaffected
+    // and stays indexed.
+    noIndex: true,
   });
 }
 

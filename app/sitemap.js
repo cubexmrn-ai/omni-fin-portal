@@ -41,7 +41,6 @@ import {
 import { FEATURED_UNIT_PAIRS } from "@/lib/unitSlugs";
 import { getAllLessonsFlat } from "@/lib/academyData";
 import { BLOG_POSTS } from "@/lib/blogPosts";
-import { getArchivedNews } from "@/lib/newsStore";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 export default async function sitemap() {
@@ -186,29 +185,18 @@ export default async function sitemap() {
   }));
 
   // /ai-news/<slug> — individual AI News permalinks (app/ai-news/
-  // [slug]/page.jsx), added here now that lib/newsStore.js's permanent
-  // archive (Oct 2026) is what actually makes one of these URLs stable
-  // forever rather than 404ing once its headline rotates out of the
-  // live 15-minute window — listing a URL in a sitemap that can go dead
-  // is exactly the kind of signal this deferred until the archive
-  // existed to back it. getArchivedNews() with no `before` cursor
-  // returns the most recent rows (every item ever upserted is a
-  // candidate, live or historical — see that function's own header
-  // comment), and gracefully returns an empty list — never throws —
-  // on a deployment that hasn't configured the archive yet, so this
-  // sitemap keeps generating normally either way; it just won't list
-  // any /ai-news/<slug> entries until SUPABASE_SETUP.md's AI News
-  // archive section has been run. Capped at 500 — comfortably above
-  // this project's actual headline volume today, revisit if the
-  // archive ever grows past it.
-  const { items: archivedNewsItems } = await getArchivedNews({ limit: 500 });
-  const aiNewsPermalinkRoutes = archivedNewsItems.map((item) => ({
-    url: `${siteUrl}/ai-news/${item.slug}`,
-    lastModified: item.publishedAt ? new Date(item.publishedAt) : now,
-    changeFrequency: "monthly",
-    priority: 0.5,
-  }));
-
+  // [slug]/page.jsx) are INTENTIONALLY left out of the sitemap as of
+  // the Nov 2026 YMYL/trust audit. Each one is OmniFin's own short
+  // commentary wrapped around a third-party outlet's headline, not
+  // original reporting — at 500+ of these, offering them all to Google
+  // for indexing priority reads as exactly the kind of
+  // "scaled/syndicated content" signal that risks an AdSense review
+  // (see this route's own generateMetadata(), which now also sets
+  // `noindex, follow` on every one of these pages directly). The pages
+  // themselves stay fully live, linkable, and crawlable (follow is
+  // still on) for human visitors, social shares, and internal nav —
+  // this purely removes them from the discovery/indexing queue. The
+  // /ai-news hub above is unaffected and stays indexed as before.
   return [
     ...staticRoutes,
     ...converterPairRoutes,
@@ -218,6 +206,5 @@ export default async function sitemap() {
     ...unitConverterRoutes,
     ...lessonRoutes,
     ...blogRoutes,
-    ...aiNewsPermalinkRoutes,
   ];
 }

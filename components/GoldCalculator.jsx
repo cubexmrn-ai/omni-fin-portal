@@ -18,7 +18,7 @@ import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 // ---------------------------------------------------------------------------
 
 // "Local Currency" now sources its options from lib/currencies.js's
-// full 140+ currency list (previously a hand-picked 6-entry array),
+// full 144+ currency list (previously a hand-picked 6-entry array),
 // so it's never more restrictive than the Universal Currency
 // Converter's picker. `CURRENCIES` is already in scope via the import
 // above; this local alias just keeps the `.label` field name every

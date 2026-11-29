@@ -7,12 +7,18 @@
 // the same getSiteUrl() every structured-data file in this project
 // uses for absolute URLs.
 //
-// HONESTY NOTE (same bar as those files): `author` and `publisher` are
-// both the OmniFin Portal Organization entity (the exact same @id
-// components/SiteStructuredData.jsx already defines site-wide) — this
-// content has no individual named byline, so it isn't given a
-// fabricated one. `datePublished`/`dateModified` come straight from
-// the post's own data in lib/blogPosts.js, never invented here.
+// HONESTY NOTE (same bar as those files): `author` is the named
+// editorial-team Organization entity components/SiteStructuredData.jsx
+// defines (@id #editorial-team) — AUDIT FIX (Nov 2026 YMYL/trust
+// pass): this used to point `author` at the same bare Organization
+// entity as `publisher`, which is valid but weak E-E-A-T signaling (no
+// distinct "who wrote/reviewed this" entity at all). It is still NOT a
+// fabricated individual journalist with invented credentials (this
+// project's honesty bar everywhere else) — it's the site's own real,
+// named editorial/review process. `publisher` stays the main OmniFin
+// Portal Organization entity. `datePublished`/`dateModified` come
+// straight from the post's own data in lib/blogPosts.js, never
+// invented here.
 
 import { getSiteUrl } from "@/lib/siteUrl";
 
@@ -20,6 +26,7 @@ export default function BlogPostStructuredData({ post }) {
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}/blog/${post.slug}`;
   const organizationRef = { "@id": `${siteUrl}/#organization` };
+  const editorialTeamRef = { "@id": `${siteUrl}/#editorial-team` };
 
   const article = {
     "@type": "Article",
@@ -30,7 +37,7 @@ export default function BlogPostStructuredData({ post }) {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
-    author: organizationRef,
+    author: editorialTeamRef,
     publisher: organizationRef,
     image: `${siteUrl}/og-image.png`,
     articleSection: post.category,

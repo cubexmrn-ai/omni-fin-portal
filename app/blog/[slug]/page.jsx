@@ -86,13 +86,29 @@ export default function BlogPostPage({ params }) {
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             {post.title}
           </h1>
-          <div className="mt-2 flex items-center gap-3 text-xs text-slate-400">
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
             <span>{post.category}</span>
             <span>·</span>
             <span>Published {formatDate(post.publishedAt)}</span>
             <span>·</span>
             <span>{post.readingMinutes} min read</span>
           </div>
+          {/* AUDIT FIX (Nov 2026 YMYL/trust pass): a named, consistent
+              editorial byline — matches the same "OmniFin Editorial &
+              Market Research Team" entity now named in this post's own
+              Article JSON-LD (components/blog/BlogPostStructuredData.jsx)
+              and described on /about. Not a fabricated individual
+              journalist — the site's own real research/review process,
+              named instead of left anonymous. */}
+          <p className="mt-2 text-xs text-slate-500">
+            By{" "}
+            <Link href="/about" className="font-medium text-brand-600 hover:text-brand-700">
+              OmniFin Editorial &amp; Market Research Team
+            </Link>
+            {post.updatedAt && post.updatedAt !== post.publishedAt
+              ? ` · Reviewed and updated ${formatDate(post.updatedAt)}`
+              : " · Reviewed against OmniFin's own live market data before publishing"}
+          </p>
         </div>
       </section>
 

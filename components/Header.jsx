@@ -71,7 +71,7 @@ const FINANCIAL_TOOLS_LINKS = [
   },
   {
     label: "Universal Currency Converter",
-    description: "Convert between 140+ world currencies & major crypto.",
+    description: "Convert between 144+ world currencies & major crypto.",
     href: "/converters",
   },
   {

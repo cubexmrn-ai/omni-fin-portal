@@ -10,8 +10,15 @@
 //
 // Every figure below is a real constant already used by the live
 // converters, not a new claim invented for this copy:
-//   - Hourly rate refresh: lib/marketData.js's RATES_REVALIDATE_SECONDS
-//     (3600s) / lib/fetchRates.js's matching constant.
+//   - Rate refresh cadence: lib/marketData.js's FIAT_RATES_REVALIDATE_SECONDS
+//     (3600s, fiat) and RATES_REVALIDATE_SECONDS (300s, crypto/metals/
+//     commodities) — AUDIT FIX (Nov 2026): this used to just say
+//     "Hourly rate refresh ... RATES_REVALIDATE_SECONDS (3600s)", which
+//     was accurate when RATES_REVALIDATE_SECONDS really was 3600s but
+//     silently went stale once that constant dropped to 300s for a
+//     live-feeling crypto/metals cadence — the exact kind of drift the
+//     FAQ answer below is now written to be resistant to by naming
+//     both real cadences explicitly instead of a single blended claim.
 //   - Tola = 11.6638038 g, Marla = 272.25 sq ft, Kanal = 20 marla
 //     (5445 sq ft), Maund = 37.3242 kg: lib/conversionMath.js's
 //     WEIGHT_UNITS/AREA_UNITS factor tables.
@@ -23,7 +30,7 @@ export const CONVERTERS_FAQS = [
   {
     question: "How often are the exchange rates updated?",
     answer:
-      "Fiat currency, crypto, and metals & commodities rates all refresh at least once every hour. Rates are fetched from live providers and cached for that hour to stay within free API rate limits, then automatically refreshed — so a rate you see is never more than about 60 minutes old.",
+      "Fiat currency rates refresh hourly. Crypto, metals, and commodities rates refresh roughly every 5 minutes for a near real-time feel. Both are fetched from live providers and cached for that window to stay within free API rate limits, then automatically refreshed — so whichever asset you're converting, the rate you see is always recent, never more than about an hour old at most.",
   },
   {
     question: "What can I convert on this page?",

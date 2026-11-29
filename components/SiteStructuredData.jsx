@@ -38,6 +38,37 @@ export default function SiteStructuredData() {
     // which of those four surfaces it reads.
     description:
       "OmniFin Portal: 'Omni-' (Latin omnis, 'all' or 'universal') + 'Fin' (financial systems, global markets, personal wealth) + 'Portal' (a unified digital gateway) — a free, universal finance utilities portal providing browser-based client utilities, AI analysis, real-time sentiment, news feeds, price charts, trading journals, and interactive calculators, all under one roof.",
+    // AUDIT FIX (Nov 2026 YMYL/trust pass): `logo` was missing — a real
+    // gap for brand-entity recognition (Google's Organization markup
+    // guidance specifically calls it out, and it's what backs a
+    // Knowledge Panel logo). public/icons/icon-512.png is this
+    // project's one real square brand mark (already used as the PWA's
+    // own icon in public/manifest.json), not a placeholder.
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/icons/icon-512.png`,
+      width: 512,
+      height: 512,
+    },
+  };
+
+  // E-E-A-T editorial identity (Nov 2026 YMYL/trust pass): a named,
+  // consistent editorial entity for Article authorship — see the same
+  // "OmniFin Editorial & Market Research Team" byline now rendered on
+  // every /blog/[slug] post (components/blog/BlogPostStructuredData.jsx)
+  // and described on /about. This is NOT a fabricated individual
+  // journalist with invented credentials (the honesty bar this project
+  // holds everywhere else) — it's the site's own real editorial/review
+  // process, named consistently instead of left anonymous. `publisher`
+  // on every Article stays the main Organization entity above.
+  const editorialTeam = {
+    "@type": "Organization",
+    "@id": `${siteUrl}/#editorial-team`,
+    name: "OmniFin Editorial & Market Research Team",
+    url: `${siteUrl}/about`,
+    description:
+      "OmniFin Portal's in-house editorial and market research team — researches, writes, and reviews every guide and market note against the site's own live rate feeds, structured market data, and cited primary sources before publishing.",
+    parentOrganization: { "@id": `${siteUrl}/#organization` },
   };
 
   const website = {
@@ -84,7 +115,7 @@ export default function SiteStructuredData() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [organization, website, softwareApplication],
+    "@graph": [organization, editorialTeam, website, softwareApplication],
   };
 
   return (
