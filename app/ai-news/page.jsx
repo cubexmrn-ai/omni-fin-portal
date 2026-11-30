@@ -4,10 +4,14 @@ import AiNewsHero from "@/components/AiNewsHero";
 import MarketInsightsExplorer from "@/components/ai-news/MarketInsightsExplorer";
 import MacroImpactHero from "@/components/ai-news/MacroImpactHero";
 import { getCachedAggregatedNews } from "@/lib/cachedData";
-import { getLatestWithMacroImpact, isNewsStoreConfigured } from "@/lib/newsStore";
+import {
+  getLatestWithMacroImpact,
+  isNewsStoreConfigured,
+  attachStableNewsItemSlugs,
+  resolveStableNewsItemSlug,
+} from "@/lib/newsStore";
 import { getUnifiedRates } from "@/lib/marketData";
 import { buildMetadata } from "@/lib/pageMetadata";
-import { attachNewsItemSlugs, buildNewsItemSlug } from "@/lib/newsSlug";
 import GoDeeperStrip from "@/components/GoDeeperStrip";
 
 const aiNewsMetadata = buildMetadata({
@@ -82,19 +86,30 @@ export default async function AiNewsPage() {
   // /ai-news/[slug] (app/ai-news/[slug]/page.jsx) — computed once
   // here, not re-derived separately by each child component. Mock
   // fallback items (only ever shown when every live RSS feed is down)
-  // get `slug: null` from attachNewsItemSlugs() and are otherwise left
-  // untouched — they still render exactly as before (plain,
-  // non-clickable text, same as their missing `.link` already makes
-  // them today), so the "every live feed is down" fallback UI is
-  // unchanged.
-  const items = attachNewsItemSlugs(data?.items || []);
+  // get `slug: null` and are otherwise left untouched — they still
+  // render exactly as before (plain, non-clickable text, same as
+  // their missing `.link` already makes them today), so the "every
+  // live feed is down" fallback UI is unchanged.
+  //
+  // GSC AUDIT FIX (Nov 2026 duplicate-URL cluster fix): uses
+  // lib/newsStore.js's attachStableNewsItemSlugs() instead of lib/
+  // newsSlug.js's attachNewsItemSlugs() directly — it resolves to the
+  // already-archived canonical slug for a story (keyed off its
+  // title-independent hash) when one exists, so the hub only ever
+  // links to a story's FIRST-seen URL, even after a source live-edits
+  // its headline mid-cycle. Falls back to the naive per-cycle slug
+  // when the story hasn't been archived yet or the store isn't
+  // configured — identical to today's behavior in both cases.
+  const items = await attachStableNewsItemSlugs(data?.items || []);
   const macroImpact = data?.macroImpact
     ? {
         ...data.macroImpact,
-        items: (data.macroImpact.items || []).map((item) => ({
-          ...item,
-          slug: buildNewsItemSlug(item),
-        })),
+        items: await Promise.all(
+          (data.macroImpact.items || []).map(async (item) => ({
+            ...item,
+            slug: await resolveStableNewsItemSlug(item),
+          }))
+        ),
       }
     : data?.macroImpact;
 

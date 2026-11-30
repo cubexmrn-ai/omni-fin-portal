@@ -110,9 +110,41 @@ export default function ConverterStructuredData({
         }
       : null;
 
+  // HowTo (Nov 2026 CTR/AEO audit): Google's own SERP answer box
+  // intercepts the plain "X to Y" rate lookup (see the CTR-OVERHAUL
+  // comment in app/converters/[pair]/page.jsx), but a HowTo result is
+  // a different rich-result slot entirely and is one of the few things
+  // that box doesn't replicate — worth adding for AI Overview/PAA
+  // capture even though it won't move the intercepted blue-link click.
+  // Mirrors the visible numbered steps the page itself renders (see
+  // the "How to convert" block in app/converters/[pair]/page.jsx) —
+  // never claims steps the page doesn't actually show.
+  const howTo = {
+    "@type": "HowTo",
+    "@id": `${pageUrl}#howto`,
+    name: `How to convert ${from.code} to ${to.code}`,
+    step: [
+      {
+        "@type": "HowToStep",
+        name: `Enter your ${from.code} amount`,
+        text: `Type the amount of ${from.name} (${from.code}) you want to convert into the converter above.`,
+      },
+      {
+        "@type": "HowToStep",
+        name: "Live rate is applied automatically",
+        text: `The converter multiplies your amount by the current live ${from.code}/${to.code} exchange rate — no manual lookup needed.`,
+      },
+      {
+        "@type": "HowToStep",
+        name: `Read your ${to.code} result`,
+        text: `Your converted ${to.name} (${to.code}) amount appears instantly, free and with no sign-up.`,
+      },
+    ],
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [financialProduct, webApplication, ...(faqPage ? [faqPage] : [])],
+    "@graph": [financialProduct, webApplication, howTo, ...(faqPage ? [faqPage] : [])],
   };
 
   return (

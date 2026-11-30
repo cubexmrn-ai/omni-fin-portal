@@ -36,6 +36,7 @@ import AmountConversionCard from "@/components/converters/AmountConversionCard";
 import AmountConverterStructuredData from "@/components/converters/AmountConverterStructuredData";
 import ZakatGoldStructuredData from "@/components/converters/ZakatGoldStructuredData";
 import RelatedAmountLinks from "@/components/converters/RelatedAmountLinks";
+import AuthorityHubLinks from "@/components/converters/AuthorityHubLinks";
 import BaseDigestStructuredData from "@/components/converters/BaseDigestStructuredData";
 import ZakatCalculator from "@/components/tools/ZakatCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -371,7 +372,26 @@ export default async function CurrencyPairSeoPage({ params }) {
           <p className="mt-1 rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">
             {formulaNote}
           </p>
+          {/* Visible mirror of the HowTo JSON-LD in
+              ConverterStructuredData.jsx — same steps, so the
+              structured data never claims anything this page doesn't
+              actually show. */}
+          <p className="mt-4 text-xs font-semibold text-slate-900">
+            How to convert {from.code} to {to.code}:
+          </p>
+          <ol className="mt-1 list-inside list-decimal space-y-1 text-xs text-slate-600">
+            <li>Enter your {from.code} amount in the converter above.</li>
+            <li>The live {from.code}/{to.code} rate is applied automatically.</li>
+            <li>Your {to.code} result appears instantly — free, no sign-up.</li>
+          </ol>
         </div>
+
+        {/* Authority/internal-linking fix (Nov 2026 CTR audit): placed
+            right after the explainer block, ahead of the ad slot, so
+            this link equity isn't buried below the fold on a page type
+            that structurally can't win its own click (see that
+            component's header comment). */}
+        <AuthorityHubLinks fromCode={fromCode} toCode={toCode} />
 
         {/* AdSense & Monetization Readiness: between the static
             explainer block above and the next content block below —
@@ -561,7 +581,19 @@ async function AmountPairSeoPage({ amountParsed }) {
           <p className="mt-1 rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">
             {formulaNote}
           </p>
+          {/* Visible mirror of the HowTo JSON-LD in
+              AmountConverterStructuredData.jsx. */}
+          <p className="mt-4 text-xs font-semibold text-slate-900">
+            How to convert {amount} {from.code} to {to.code}:
+          </p>
+          <ol className="mt-1 list-inside list-decimal space-y-1 text-xs text-slate-600">
+            <li>This page starts from {amount} {from.code} — change the amount below for any other figure.</li>
+            <li>The live {from.code}/{to.code} rate is applied automatically.</li>
+            <li>Your {to.code} result appears instantly — free, no sign-up.</li>
+          </ol>
         </div>
+
+        <AuthorityHubLinks fromCode={fromCode} toCode={toCode} />
 
         <AdSlot slot="" label="Advertisement" minHeight={100} className="mt-6" />
 
@@ -934,6 +966,8 @@ async function BaseCurrencyDigestPage({ baseOnly }) {
 
       <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <CurrencyDigestTable baseCode={baseCode} rows={rows} />
+
+        <AuthorityHubLinks fromCode={baseCode} toCode="" />
 
         {relatedFeaturedPairs.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">

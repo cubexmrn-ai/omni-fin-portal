@@ -45,10 +45,9 @@ import NewsItemStructuredData from "@/components/ai-news/NewsItemStructuredData"
 import AdSlot from "@/components/AdSlot";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { getCachedAggregatedNews } from "@/lib/cachedData";
-import { getNewsItemBySlug } from "@/lib/newsStore";
+import { getNewsItemBySlug, attachStableNewsItemSlugs, resolveStableNewsItemSlug } from "@/lib/newsStore";
 import { getUnifiedRates } from "@/lib/marketData";
 import { getPairRate } from "@/lib/assetConversion";
-import { attachNewsItemSlugs, buildNewsItemSlug } from "@/lib/newsSlug";
 import { matchCalculatorCta } from "@/lib/calculatorCtaMatch";
 import { matchPillarGuide } from "@/lib/pillarGuideMatch";
 import { BLOG_POSTS } from "@/lib/blogPosts";
@@ -86,15 +85,17 @@ const ASSET_TO_PAIR = {
 // this one request only (not a new persistent cache).
 const loadMatch = cache(async (slug) => {
   const data = await getCachedAggregatedNews();
-  // attachNewsItemSlugs() gives every item here a real `.slug` string
-  // (mock items are already excluded by the filter below, so none of
-  // these get the `slug: null` it reserves for them) — needed so
-  // `item.slug`/`allItems[].slug` further down are real, comparable
-  // strings, not `undefined === undefined` false-matching everything.
+  // GSC AUDIT FIX (Nov 2026 duplicate-URL cluster fix): uses lib/
+  // newsStore.js's attachStableNewsItemSlugs() instead of lib/
+  // newsSlug.js's attachNewsItemSlugs() directly — see that page's
+  // matching comment. Needed so `item.slug`/`allItems[].slug` further
+  // down are the same CANONICAL strings the hub actually links to,
+  // not a freshly-recomputed (and potentially different, if the
+  // headline got live-edited) slug that would never match.
   // "More headlines" always pulls from this live batch regardless of
   // where the matched item itself came from — a thin related-reads
   // list is a fine place for this to stay simple.
-  const items = attachNewsItemSlugs((data?.items || []).filter((entry) => !entry.isMock));
+  const items = await attachStableNewsItemSlugs((data?.items || []).filter((entry) => !entry.isMock));
 
   // Store-first: getNewsItemBySlug() is a no-op returning null when the
   // archive isn't configured (see lib/newsStore.js's header comment),
@@ -104,12 +105,16 @@ const loadMatch = cache(async (slug) => {
     return { item: stored.item, macroImpactItem: stored.macroImpactItem, allItems: items };
   }
 
-  // Live fallback — the original (pre-archive) lookup, unchanged.
+  // Live fallback — the original (pre-archive) lookup, now also
+  // resolved to the canonical slug per item rather than the naive one.
   const item = items.find((entry) => entry.slug === slug) || null;
-  const macroImpactItem =
-    (data?.macroImpact?.items || [])
-      .map((entry) => ({ ...entry, slug: buildNewsItemSlug(entry) }))
-      .find((entry) => entry.slug === slug) || null;
+  const macroImpactCandidates = await Promise.all(
+    (data?.macroImpact?.items || []).map(async (entry) => ({
+      ...entry,
+      slug: await resolveStableNewsItemSlug(entry),
+    }))
+  );
+  const macroImpactItem = macroImpactCandidates.find((entry) => entry.slug === slug) || null;
   return { item, macroImpactItem, allItems: items };
 });
 
