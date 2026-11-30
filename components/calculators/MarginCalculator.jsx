@@ -60,6 +60,7 @@ export default function MarginCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Account Balance (USD)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={balance}
@@ -72,6 +73,7 @@ export default function MarginCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Position Size (USD notional)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={positionSize}
@@ -100,6 +102,7 @@ export default function MarginCalculator() {
                 1:
                 <input
                   type="number"
+                  inputMode="decimal"
                   min="1"
                   step="1"
                   value={leverage}

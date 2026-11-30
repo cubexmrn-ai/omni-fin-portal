@@ -105,6 +105,7 @@ export default function SavingsInflationVisualizer() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Amount Today</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={amount}
@@ -116,6 +117,7 @@ export default function SavingsInflationVisualizer() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Years</span>
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               step="1"
               value={years}
@@ -127,6 +129,7 @@ export default function SavingsInflationVisualizer() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Inflation Rate (%/yr)</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={inflationRate}
@@ -138,6 +141,7 @@ export default function SavingsInflationVisualizer() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Monthly Top-Up</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={monthlyTopUp}
@@ -151,6 +155,7 @@ export default function SavingsInflationVisualizer() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={investReturnRate}

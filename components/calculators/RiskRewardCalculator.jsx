@@ -50,6 +50,7 @@ export default function RiskRewardCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Entry Price</span>
           <input
             type="number"
+            inputMode="decimal"
             step="any"
             value={entry}
             onChange={(e) => setEntry(e.target.value)}
@@ -61,6 +62,7 @@ export default function RiskRewardCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Position Size (units)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={positionSize}
@@ -73,6 +75,7 @@ export default function RiskRewardCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Stop Loss</span>
           <input
             type="number"
+            inputMode="decimal"
             step="any"
             value={stopLoss}
             onChange={(e) => setStopLoss(e.target.value)}
@@ -84,6 +87,7 @@ export default function RiskRewardCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Take Profit</span>
           <input
             type="number"
+            inputMode="decimal"
             step="any"
             value={takeProfit}
             onChange={(e) => setTakeProfit(e.target.value)}

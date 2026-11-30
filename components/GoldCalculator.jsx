@@ -184,8 +184,11 @@ export default function GoldCalculator() {
 
   useEffect(() => {
     loadRates();
-    // Keep rates fresh client-side too, matching the 1-hour server cache.
-    const interval = setInterval(loadRates, 60 * 60 * 1000);
+    // AUDIT FIX (2026-11-30): was 60 * 60 * 1000 (1hr), out of step with
+    // the server's real 5-minute crypto/metals/commodities cache window
+    // (lib/marketData.js) — the "Live" badge could show a stale gold
+    // price for up to ~55 minutes. Poll every 5 minutes instead.
+    const interval = setInterval(loadRates, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [loadRates]);
 

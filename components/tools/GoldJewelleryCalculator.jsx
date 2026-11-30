@@ -14,12 +14,13 @@
 
 import { useMemo, useState } from "react";
 import { calculateJewelleryPrice } from "@/lib/jewelleryCalculators";
-import { WEIGHT_UNIT_LABELS, KARAT_PURITY } from "@/lib/conversionMath";
+import { WEIGHT_UNIT_LABELS, KARAT_PURITY, calculateGoldPrice } from "@/lib/conversionMath";
 import { useLiveMarketRates } from "@/hooks/useLiveMarketRates";
 import { useBaseCurrency } from "@/lib/baseCurrencyContext";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 import { CURRENCIES } from "@/lib/currencies";
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
+import { shareResultSnapshot } from "@/lib/shareSnapshot";
 
 function formatNumber(value, decimals = 2) {
   return formatNumberSafe(value, { maximumFractionDigits: decimals, minimumFractionDigits: 2 });
@@ -62,8 +63,28 @@ export default function GoldJewelleryCalculator() {
   const [oldGoldKarat, setOldGoldKarat] = useState("22K");
   const [buybackPercent, setBuybackPercent] = useState(95);
 
+  const [shareStatus, setShareStatus] = useState("idle"); // idle | sharing | shared | downloaded
+
   const effectiveCurrency = currencyTouched ? currencyCode : baseCurrency;
   const usdToLocalFx = effectiveCurrency === "USD" ? 1 : fiatRates[effectiveCurrency] || 1;
+
+  // AUDIT FIX (2026-11-30): multi-unit breakdown — tola/gram/troy-ounce
+  // x 24K/22K/21K/18K side-by-side, matching how South Asian/Gulf
+  // buyers actually comparison-shop across jewellers who quote in
+  // different units and purities. Pure presentation layer on top of
+  // the SAME calculateGoldPrice() math the main quote above already
+  // uses — no new data source, no new pricing logic.
+  const multiUnitBreakdown = useMemo(() => {
+    const units = ["tola", "gram", "troy_ounce"];
+    const karats = ["24K", "22K", "21K", "18K"];
+    return units.map((u) => ({
+      unit: u,
+      byKarat: karats.map((k) => ({
+        karat: k,
+        price: calculateGoldPrice(metalRates.XAU, usdToLocalFx, u, k).rawPrice,
+      })),
+    }));
+  }, [metalRates.XAU, usdToLocalFx]);
 
   const result = useMemo(
     () =>
@@ -109,6 +130,28 @@ export default function GoldJewelleryCalculator() {
       includes_old_gold_exchange: includeOldGold,
     }
   );
+
+  // AUDIT FIX (2026-11-30): shareable result snapshot (lib/shareSnapshot.js).
+  async function handleShare() {
+    if (!result) return;
+    setShareStatus("sharing");
+    const outcome = await shareResultSnapshot({
+      filenameBase: "omnifin-gold-jewellery-result",
+      toolLabel: "Gold & Jewellery Calculator",
+      headline: `${formatNumber(result.totalPayable)} ${effectiveCurrency}`,
+      headlineCaption: `Total Payable — ${quantity} ${WEIGHT_UNIT_LABELS[weightUnit]}, ${karat}`,
+      lines: [
+        { label: "Gold Value", value: `${formatNumber(result.goldValue)} ${effectiveCurrency}` },
+        { label: "Making Charges", value: `${formatNumber(result.makingCharges)} ${effectiveCurrency}` },
+        ...(taxPercent > 0 ? [{ label: "GST / VAT", value: `${formatNumber(result.taxAmount)} ${effectiveCurrency}` }] : []),
+      ],
+      footnote: "Calculated at omnifinportal.com — confirm with your own jeweller before purchase.",
+    });
+    setShareStatus(outcome === "shared" ? "shared" : outcome === "downloaded" ? "downloaded" : "idle");
+    if (outcome !== "unavailable") {
+      setTimeout(() => setShareStatus("idle"), 2500);
+    }
+  }
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
@@ -159,6 +202,7 @@ export default function GoldJewelleryCalculator() {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={quantity}
@@ -198,6 +242,7 @@ export default function GoldJewelleryCalculator() {
             </select>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={makingChargeValue}
@@ -211,6 +256,7 @@ export default function GoldJewelleryCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">GST / VAT (%)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={taxPercent}
@@ -239,6 +285,7 @@ export default function GoldJewelleryCalculator() {
               </span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={oldGoldQuantity}
@@ -266,6 +313,7 @@ export default function GoldJewelleryCalculator() {
               </span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 max="100"
                 step="any"
@@ -317,6 +365,19 @@ export default function GoldJewelleryCalculator() {
                 {formatNumber(result.totalPayable)} {effectiveCurrency}
               </span>
             </div>
+            <button
+              type="button"
+              onClick={handleShare}
+              disabled={shareStatus === "sharing"}
+              className="mt-2 w-full rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 disabled:opacity-60"
+            >
+              {{
+                idle: "Share this result",
+                sharing: "Preparing…",
+                shared: "Shared ✓",
+                downloaded: "Downloaded ✓",
+              }[shareStatus]}
+            </button>
           </div>
         ) : (
           <p className="text-sm text-slate-400">Enter a valid quantity above.</p>
@@ -325,6 +386,42 @@ export default function GoldJewelleryCalculator() {
           Making-charge %, GST/VAT, and old-gold buyback % all vary by jeweller and region — enter your
           own jeweller&apos;s figures for an accurate quote. For informational purposes only, not
           financial or purchase advice.
+        </p>
+      </div>
+
+      <div className="border-t border-slate-100 px-4 py-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          Spot-equivalent price by unit &amp; purity
+        </p>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full text-xs">
+            <thead className="bg-slate-100 text-slate-600">
+              <tr>
+                <th className="px-3 py-1.5 text-left font-semibold">Unit</th>
+                {["24K", "22K", "21K", "18K"].map((k) => (
+                  <th key={k} className="px-3 py-1.5 text-right font-semibold">
+                    {k}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {multiUnitBreakdown.map((row) => (
+                <tr key={row.unit}>
+                  <td className="px-3 py-1.5 font-medium text-slate-700">{WEIGHT_UNIT_LABELS[row.unit]}</td>
+                  {row.byKarat.map((cell) => (
+                    <td key={cell.karat} className="px-3 py-1.5 text-right text-slate-900">
+                      {formatNumber(cell.price, 0)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-1.5 text-[11px] text-slate-400">
+          Pure gold value only ({effectiveCurrency}, per unit) — no making charges, tax, or old-gold
+          credit included, so you can compare like-for-like across jewellers quoting in different units.
         </p>
       </div>
     </div>

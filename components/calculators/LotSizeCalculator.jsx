@@ -61,6 +61,7 @@ export default function LotSizeCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Account Balance (USD)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={balance}
@@ -73,6 +74,7 @@ export default function LotSizeCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Risk per Trade (%)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={riskPercent}
@@ -85,6 +87,7 @@ export default function LotSizeCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Stop-Loss Distance (pips)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={stopPips}
@@ -99,6 +102,7 @@ export default function LotSizeCalculator() {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={pipValuePerLot}

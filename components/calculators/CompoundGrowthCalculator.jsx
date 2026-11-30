@@ -178,6 +178,7 @@ export default function CompoundGrowthCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Dividend Yield (% / yr)</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={dividendYield}
@@ -216,6 +217,7 @@ export default function CompoundGrowthCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Starting Amount</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={initialAmount}
@@ -228,6 +230,7 @@ export default function CompoundGrowthCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Monthly Contribution</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={monthlyContribution}
@@ -242,6 +245,7 @@ export default function CompoundGrowthCalculator() {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             step="any"
             value={annualReturn}
             onChange={(e) => setAnnualReturn(e.target.value)}
@@ -253,6 +257,7 @@ export default function CompoundGrowthCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Years</span>
           <input
             type="number"
+            inputMode="decimal"
             min="1"
             max="40"
             step="1"
@@ -268,6 +273,7 @@ export default function CompoundGrowthCalculator() {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={inflationRate}

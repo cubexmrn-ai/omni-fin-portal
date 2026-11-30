@@ -5,6 +5,7 @@ import FAQAccordion from "@/components/FAQAccordion";
 import AdSlot from "@/components/AdSlot";
 import FinancialDisclaimerNote from "@/components/FinancialDisclaimerNote";
 import AeoCallout from "@/components/blog/AeoCallout";
+import RelatedTools from "@/components/tools/RelatedTools";
 import { buildMetadata } from "@/lib/pageMetadata";
 
 // Nov 3 2026 Vercel ISR-quota round: these calculator pages do no
@@ -162,6 +163,19 @@ export default function ZakatCalculatorPage() {
           title="Zakat — Guide &amp; FAQs"
           subtitle="Nisab standards, what counts as zakatable wealth, and the 2.5% rate."
           items={FAQS}
+        />
+
+        {/* AUDIT FIX (2026-11-30): bidirectional internal linking — the
+            matching pillar guide already links to this calculator, but
+            this page had no link back (the only href on the whole page
+            was the breadcrumb). */}
+        <RelatedTools
+          items={[
+            { href: "/blog/zakat-global-assets-nisab-guide", label: "Zakat: The Complete Guide" },
+            { href: "/tools/gold-jewellery-calculator", label: "Gold & Jewellery Calculator" },
+            { href: "/calculators", label: "All Calculators" },
+            { href: "/tools", label: "All Household Tools" },
+          ]}
         />
       </section>
     </>

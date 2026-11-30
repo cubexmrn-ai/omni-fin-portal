@@ -126,6 +126,7 @@ export default function RentalYieldCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Property Value</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={propertyValue}
@@ -137,6 +138,7 @@ export default function RentalYieldCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Monthly Rent</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={monthlyRent}
@@ -150,6 +152,7 @@ export default function RentalYieldCalculator() {
               </span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={annualOperatingCosts}
@@ -206,6 +209,7 @@ export default function RentalYieldCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Loan Amount</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={loanAmount}
@@ -217,6 +221,7 @@ export default function RentalYieldCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Interest Rate (% / yr)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={mortgageRate}
@@ -228,6 +233,7 @@ export default function RentalYieldCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Loan Term (years)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="1"
                 step="1"
                 value={loanYears}

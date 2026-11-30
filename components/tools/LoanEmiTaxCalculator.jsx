@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { calculateLoanEmi, estimateSalaryTaxPK } from "@/lib/loanCalculators";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
+import { exportRowsAsCsv } from "@/lib/journalExport";
 
 function formatNumber(value, decimals = 2) {
   return formatNumberSafe(value, { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
@@ -32,6 +33,20 @@ export default function LoanEmiTaxCalculator() {
     [loanAmount, annualRate, tenureYears]
   );
   const taxResult = useMemo(() => estimateSalaryTaxPK({ annualIncome }), [annualIncome]);
+
+  // AUDIT FIX (2026-11-30): exports the full month-by-month schedule
+  // (lib/loanCalculators.js's monthlySchedule) as CSV — the schedule
+  // was already computed for the on-page yearly preview table but
+  // previously had no way to leave the page.
+  function handleExportSchedule() {
+    if (!emiResult?.monthlySchedule?.length) return;
+    exportRowsAsCsv(
+      "omnifin-loan-amortization-schedule",
+      ["month", "year", "installment", "principalPortion", "interestPortion", "remainingBalance", "cumulativeInterest"],
+      emiResult.monthlySchedule,
+      ["Month", "Year", "Installment", "Principal", "Interest", "Remaining Balance", "Cumulative Interest"]
+    );
+  }
 
   // Analytics: one debounced `calculate_emi` GA4 event per settled
   // result, for whichever mode (EMI or tax) is active (see
@@ -84,6 +99,7 @@ export default function LoanEmiTaxCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Loan Amount</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={loanAmount}
@@ -95,6 +111,7 @@ export default function LoanEmiTaxCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Annual Interest Rate (%)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={annualRate}
@@ -106,6 +123,7 @@ export default function LoanEmiTaxCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Tenure (years)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={tenureYears}
@@ -145,26 +163,40 @@ export default function LoanEmiTaxCalculator() {
                   </div>
                 </div>
                 {emiResult.schedule.length > 0 && (
-                  <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-slate-200">
-                    <table className="w-full text-xs">
-                      <thead className="sticky top-0 bg-slate-100 text-slate-600">
-                        <tr>
-                          <th className="px-3 py-1.5 text-left font-semibold">Year</th>
-                          <th className="px-3 py-1.5 text-right font-semibold">Remaining Balance</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
-                        {emiResult.schedule.map((row) => (
-                          <tr key={row.year}>
-                            <td className="px-3 py-1.5 text-slate-600">{row.year}</td>
-                            <td className="px-3 py-1.5 text-right text-slate-900">
-                              {formatNumber(row.remainingBalance, 0)}
-                            </td>
+                  <>
+                    <div className="mt-3 flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                        Yearly schedule
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleExportSchedule}
+                        className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-100"
+                      >
+                        Download full schedule (CSV)
+                      </button>
+                    </div>
+                    <div className="mt-1.5 max-h-40 overflow-y-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-slate-100 text-slate-600">
+                          <tr>
+                            <th className="px-3 py-1.5 text-left font-semibold">Year</th>
+                            <th className="px-3 py-1.5 text-right font-semibold">Remaining Balance</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 bg-white">
+                          {emiResult.schedule.map((row) => (
+                            <tr key={row.year}>
+                              <td className="px-3 py-1.5 text-slate-600">{row.year}</td>
+                              <td className="px-3 py-1.5 text-right text-slate-900">
+                                {formatNumber(row.remainingBalance, 0)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </>
             ) : (
@@ -183,6 +215,7 @@ export default function LoanEmiTaxCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Annual Taxable Income (PKR)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={annualIncome}
@@ -227,7 +260,7 @@ export default function LoanEmiTaxCalculator() {
               <p className="text-sm text-slate-400">Enter a valid annual income above.</p>
             )}
             <p className="mt-2 text-[11px] text-slate-400">
-              Illustrative Pakistan FY2024-25 salaried-individual slabs only — no withholding,
+              Illustrative Pakistan FY2026-27 salaried-individual slabs only — no withholding,
               rebates, or non-salaried rates included, and slabs change every fiscal year. For an
               actual filing, use FBR&apos;s own calculator or a tax professional.
             </p>

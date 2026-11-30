@@ -70,6 +70,7 @@ export default function TraditionalVsRothCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={monthlyContribution}
@@ -81,6 +82,7 @@ export default function TraditionalVsRothCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Years Until Withdrawal</span>
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               step="1"
               value={years}
@@ -94,6 +96,7 @@ export default function TraditionalVsRothCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={annualReturnRate}
@@ -107,6 +110,7 @@ export default function TraditionalVsRothCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               max="100"
               step="any"
@@ -121,6 +125,7 @@ export default function TraditionalVsRothCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               max="100"
               step="any"

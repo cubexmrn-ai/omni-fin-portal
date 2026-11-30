@@ -14,7 +14,9 @@ import { useLiveMarketRates } from "@/hooks/useLiveMarketRates";
 import { useBaseCurrency } from "@/lib/baseCurrencyContext";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 import { CURRENCIES } from "@/lib/currencies";
+import { CRYPTO_ASSETS } from "@/lib/crypto";
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
+import { shareResultSnapshot } from "@/lib/shareSnapshot";
 
 function formatNumber(value, decimals = 2) {
   return formatNumberSafe(value, { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
@@ -44,7 +46,7 @@ function LiveRateBadge({ status }) {
  * every other field (silver, cash, nisab standard) is untouched by it.
  */
 export default function ZakatCalculator({ initialGoldGrams = 0 }) {
-  const { metalRates, fiatRates, status } = useLiveMarketRates();
+  const { metalRates, fiatRates, cryptoRates, status } = useLiveMarketRates();
   const { baseCurrency } = useBaseCurrency();
 
   const [currencyCode, setCurrencyCode] = useState(baseCurrency);
@@ -52,10 +54,17 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
 
   const [goldGrams, setGoldGrams] = useState(initialGoldGrams);
   const [silverGrams, setSilverGrams] = useState(0);
+  // AUDIT FIX (2026-11-30): dedicated crypto field, valued live —
+  // previously the pillar guide walked through pricing crypto for
+  // zakat but the calculator itself had no way to enter it at all.
+  const [cryptoAsset, setCryptoAsset] = useState("BTC");
+  const [cryptoAmount, setCryptoAmount] = useState(0);
   const [cashAndSavings, setCashAndSavings] = useState(0);
   const [otherAssets, setOtherAssets] = useState(0);
   const [liabilities, setLiabilities] = useState(0);
   const [nisabStandard, setNisabStandard] = useState("silver");
+
+  const [shareStatus, setShareStatus] = useState("idle"); // idle | sharing | shared | downloaded
 
   const effectiveCurrency = currencyTouched ? currencyCode : baseCurrency;
   const usdToLocalFx = effectiveCurrency === "USD" ? 1 : fiatRates[effectiveCurrency] || 1;
@@ -68,6 +77,8 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
         usdToLocalFx,
         goldGrams,
         silverGrams,
+        cryptoAmount,
+        cryptoUsdRate: cryptoRates[cryptoAsset],
         cashAndSavings,
         otherZakatableAssets: otherAssets,
         liabilities,
@@ -79,6 +90,9 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
       usdToLocalFx,
       goldGrams,
       silverGrams,
+      cryptoAmount,
+      cryptoRates,
+      cryptoAsset,
       cashAndSavings,
       otherAssets,
       liabilities,
@@ -99,6 +113,29 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
     }
   );
 
+  // AUDIT FIX (2026-11-30): shareable result snapshot (lib/shareSnapshot.js)
+  // — renders a branded PNG card of the zakat result and either opens
+  // the native share sheet (mobile) or downloads the PNG (desktop).
+  async function handleShare() {
+    if (!result) return;
+    setShareStatus("sharing");
+    const outcome = await shareResultSnapshot({
+      filenameBase: "omnifin-zakat-result",
+      toolLabel: "Zakat Calculator",
+      headline: result.meetsNisab ? `${formatNumber(result.zakatDue)} ${effectiveCurrency}` : "Below Nisab",
+      headlineCaption: result.meetsNisab ? "Zakat Due (2.5%)" : "No zakat due this year",
+      lines: [
+        { label: "Total Zakatable Wealth", value: `${formatNumber(result.totalZakatableWealth)} ${effectiveCurrency}` },
+        { label: `Nisab Threshold (${nisabStandard})`, value: `${formatNumber(result.nisabThresholdValue)} ${effectiveCurrency}` },
+      ],
+      footnote: "Calculated at omnifinportal.com — general reference, not a religious ruling.",
+    });
+    setShareStatus(outcome === "shared" ? "shared" : outcome === "downloaded" ? "downloaded" : "idle");
+    if (outcome !== "unavailable") {
+      setTimeout(() => setShareStatus("idle"), 2500);
+    }
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
@@ -116,6 +153,7 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Gold Held (grams)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={goldGrams}
@@ -127,6 +165,7 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Silver Held (grams)</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={silverGrams}
@@ -135,9 +174,36 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
           />
         </label>
         <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-slate-600">Crypto Held</span>
+          <div className="flex gap-2">
+            <select
+              value={cryptoAsset}
+              onChange={(e) => setCryptoAsset(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+            >
+              {CRYPTO_ASSETS.slice(0, 10).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={cryptoAmount}
+              onChange={(e) => setCryptoAmount(e.target.value)}
+              placeholder="Amount"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+            />
+          </div>
+        </label>
+        <label className="block">
           <span className="mb-1 block text-xs font-semibold text-slate-600">Cash &amp; Savings</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={cashAndSavings}
@@ -151,6 +217,7 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={otherAssets}
@@ -164,6 +231,7 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
           </span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={liabilities}
@@ -243,6 +311,19 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
                 due this year.
               </p>
             )}
+            <button
+              type="button"
+              onClick={handleShare}
+              disabled={shareStatus === "sharing"}
+              className="mt-2 w-full rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 disabled:opacity-60"
+            >
+              {{
+                idle: "Share this result",
+                sharing: "Preparing…",
+                shared: "Shared ✓",
+                downloaded: "Downloaded ✓",
+              }[shareStatus]}
+            </button>
           </div>
         ) : (
           <p className="text-sm text-slate-400">Live gold/silver rates are still loading.</p>

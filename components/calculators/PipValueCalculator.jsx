@@ -130,6 +130,13 @@ export default function PipValueCalculator() {
 
   useEffect(() => {
     loadRates();
+    // AUDIT FIX (2026-11-30): this fetched once on mount and never
+    // refreshed again for the life of the page — unlike every other
+    // live-rate consumer in the app. Poll every 5 minutes, matching
+    // the server's crypto/metals/commodities cache window
+    // (lib/marketData.js's RATES_REVALIDATE_SECONDS).
+    const interval = setInterval(loadRates, 5 * 60 * 1000);
+    return () => clearInterval(interval);
   }, [loadRates]);
 
   // Switching pairs always re-syncs pip size to the NEW instrument

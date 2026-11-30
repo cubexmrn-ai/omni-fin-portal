@@ -44,6 +44,7 @@ export default function ProfitMarginCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Cost</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={cost}
@@ -56,6 +57,7 @@ export default function ProfitMarginCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Selling Price</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={sellingPrice}

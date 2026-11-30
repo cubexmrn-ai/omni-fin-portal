@@ -95,6 +95,7 @@ export default function RetirementSavingsCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Current Age</span>
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               step="1"
               value={currentAge}
@@ -106,6 +107,7 @@ export default function RetirementSavingsCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Retirement Age</span>
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               step="1"
               value={retirementAge}
@@ -117,6 +119,7 @@ export default function RetirementSavingsCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Current Savings</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={currentSavings}
@@ -128,6 +131,7 @@ export default function RetirementSavingsCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Monthly Contribution</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={monthlyContribution}
@@ -141,6 +145,7 @@ export default function RetirementSavingsCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={annualReturnRate}
@@ -154,6 +159,7 @@ export default function RetirementSavingsCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={targetMonthlyIncome}

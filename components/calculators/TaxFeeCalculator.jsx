@@ -83,6 +83,7 @@ export default function TaxFeeCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Annual Income (USD)</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={annualIncome}
@@ -127,7 +128,7 @@ export default function TaxFeeCalculator() {
               <p className="text-sm text-slate-400">Enter a valid annual income above.</p>
             )}
             <p className="mt-2 text-[11px] text-slate-400">
-              Illustrative 2024 US federal single-filer brackets only — no state/local tax, deductions,
+              Illustrative 2026 US federal single-filer brackets only — no state/local tax, deductions,
               credits, or other-country brackets are included. For an actual filing, use a tax
               professional or official calculator.
             </p>
@@ -140,6 +141,7 @@ export default function TaxFeeCalculator() {
               <span className="mb-1 block text-xs font-semibold text-slate-600">Gain / Trade Amount</span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={flatAmount}
@@ -153,6 +155,7 @@ export default function TaxFeeCalculator() {
               </span>
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="any"
                 value={flatRate}

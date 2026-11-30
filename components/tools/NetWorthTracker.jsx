@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { calculateNetWorth } from "@/lib/personalCalculators";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
+import { shareResultSnapshot } from "@/lib/shareSnapshot";
 
 const STORAGE_KEY = "omnifin_net_worth_snapshot_v1";
 
@@ -67,6 +68,7 @@ function RowList({ title, rows, setRows, addLabel }) {
             />
             <input
               type="number"
+              inputMode="decimal"
               step="any"
               placeholder="Amount"
               value={row.amount}
@@ -100,6 +102,7 @@ export default function NetWorthTracker() {
   const [liabilities, setLiabilities] = useState(DEFAULT_LIABILITIES);
   const [loadedFromStorage, setLoadedFromStorage] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null); // null | "saved" | "error"
+  const [shareStatus, setShareStatus] = useState("idle"); // idle | sharing | shared | downloaded
   const hasHydrated = useRef(false);
 
   // Load any previously-saved snapshot once, on mount only.
@@ -136,6 +139,29 @@ export default function NetWorthTracker() {
       setSaveStatus("error");
     }
     setTimeout(() => setSaveStatus(null), 2500);
+  }
+
+  // AUDIT FIX (2026-11-30): shareable result snapshot (lib/shareSnapshot.js).
+  // No currency selector on this tool (calculateNetWorth works in
+  // whatever units the user entered), so the card is deliberately
+  // unit-agnostic — same as the on-page totals above.
+  async function handleShare() {
+    setShareStatus("sharing");
+    const outcome = await shareResultSnapshot({
+      filenameBase: "omnifin-net-worth-result",
+      toolLabel: "Net Worth Tracker",
+      headline: formatNumber(result.netWorth),
+      headlineCaption: result.netWorth >= 0 ? "Net Worth" : "Net Worth (negative)",
+      lines: [
+        { label: "Total Assets", value: formatNumber(result.totalAssets) },
+        { label: "Total Liabilities", value: formatNumber(result.totalLiabilities) },
+      ],
+      footnote: "Calculated at omnifinportal.com — your own figures, not shared with anyone else.",
+    });
+    setShareStatus(outcome === "shared" ? "shared" : outcome === "downloaded" ? "downloaded" : "idle");
+    if (outcome !== "unavailable") {
+      setTimeout(() => setShareStatus("idle"), 2500);
+    }
   }
 
   return (
@@ -201,6 +227,19 @@ export default function NetWorthTracker() {
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
           >
             Save snapshot to this browser
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={shareStatus === "sharing"}
+            className="ml-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 disabled:opacity-60"
+          >
+            {{
+              idle: "Share this result",
+              sharing: "Preparing…",
+              shared: "Shared ✓",
+              downloaded: "Downloaded ✓",
+            }[shareStatus]}
           </button>
           {saveStatus === "saved" && (
             <span className="ml-3 text-xs font-semibold text-emerald-700">Saved ✓</span>

@@ -75,6 +75,7 @@ export default function CompoundInterestCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Initial Amount</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={initialAmount}
@@ -86,6 +87,7 @@ export default function CompoundInterestCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Monthly Contribution</span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={monthlyContribution}
@@ -99,6 +101,7 @@ export default function CompoundInterestCalculator() {
             </span>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="any"
               value={annualReturnRate}
@@ -110,6 +113,7 @@ export default function CompoundInterestCalculator() {
             <span className="mb-1 block text-xs font-semibold text-slate-600">Years</span>
             <input
               type="number"
+              inputMode="decimal"
               min="1"
               step="1"
               value={years}

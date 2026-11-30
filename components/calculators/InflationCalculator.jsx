@@ -54,6 +54,7 @@ export default function InflationCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Past Amount</span>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             value={pastAmount}
@@ -66,6 +67,7 @@ export default function InflationCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Year</span>
           <input
             type="number"
+            inputMode="decimal"
             min="1900"
             max={CURRENT_YEAR}
             step="1"
@@ -79,6 +81,7 @@ export default function InflationCalculator() {
           <span className="mb-1 block text-xs font-semibold text-slate-600">Historical Rate (% / yr)</span>
           <input
             type="number"
+            inputMode="decimal"
             step="any"
             value={annualRate}
             onChange={(e) => setAnnualRate(e.target.value)}

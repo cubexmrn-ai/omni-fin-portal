@@ -10,6 +10,7 @@ import {
 } from "@/lib/assetConversion";
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
 import { trackEvent } from "@/lib/gtag";
+import { estimateRemittanceComparison } from "@/lib/remittanceCalculators";
 
 const MATRIX_MULTIPLIERS = [1, 10, 100, 1000];
 
@@ -479,7 +480,12 @@ export default function CurrencyConverter({
 
   useEffect(() => {
     loadRates();
-    const interval = setInterval(loadRates, 60 * 60 * 1000);
+    // AUDIT FIX (2026-11-30): was 60 * 60 * 1000 (1hr); the server's
+    // crypto/metals/commodities cache window is 5 minutes
+    // (lib/marketData.js's RATES_REVALIDATE_SECONDS), so this now
+    // polls on that cadence instead of letting "Live" quietly mean
+    // "up to an hour old".
+    const interval = setInterval(loadRates, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [loadRates]);
 
@@ -513,6 +519,15 @@ export default function CurrencyConverter({
     if (pairRate === null || pairRate === 0) return null;
     return 1 / pairRate;
   }, [pairRate]);
+
+  // AUDIT FIX (2026-11-30): remittance/bank-spread comparison — only
+  // meaningful for a fiat-to-fiat transfer (sending money), not a
+  // crypto or metals conversion.
+  const isFiatToFiat = fromClass === "fiat" && toClass === "fiat";
+  const remittanceComparison = useMemo(() => {
+    if (!isFiatToFiat || pairRate === null) return null;
+    return estimateRemittanceComparison({ amount, midMarketRate: pairRate });
+  }, [isFiatToFiat, amount, pairRate]);
 
   function handleSwap() {
     setFromClass(toClass);
@@ -696,6 +711,47 @@ export default function CurrencyConverter({
               </table>
             </div>
           </div>
+
+          {/* Remittance / Bank-Spread Comparison */}
+          {remittanceComparison && (
+            <div className="mt-6">
+              <h3 className="text-sm font-semibold text-slate-700">
+                Sending money? Here&apos;s roughly what you&apos;d actually receive
+              </h3>
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+                      <th className="px-4 py-2.5">Channel</th>
+                      <th className="px-4 py-2.5 text-right">You&apos;d Receive</th>
+                      <th className="px-4 py-2.5 text-right">Cost vs. Mid-Market</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {remittanceComparison.map((row) => (
+                      <tr key={row.channel} className="bg-white">
+                        <td className="px-4 py-2.5">
+                          <p className="font-medium text-slate-700">{row.label}</p>
+                          <p className="text-[11px] text-slate-400">{row.note}</p>
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
+                          {toMeta?.symbol} {formatAmount(row.received, precisionFor(toClass, row.received))}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-semibold text-rose-600">
+                          − {toMeta?.symbol} {formatAmount(row.costVsMidMarket, precisionFor(toClass, row.costVsMidMarket))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-[11px] text-slate-400">
+                Illustrative typical spreads only — not a live quote from any named provider. Real
+                fees and exchange-rate markups vary by provider, corridor, payout method, and current
+                promotions, so always check the provider&apos;s own quoted rate before sending.
+              </p>
+            </div>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <button

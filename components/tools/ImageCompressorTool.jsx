@@ -125,6 +125,7 @@ export default function ImageCompressorTool() {
               <label className="text-sm font-semibold text-slate-700">Max width (px)</label>
               <input
                 type="number"
+                inputMode="decimal"
                 min={100}
                 max={8000}
                 value={maxWidth}

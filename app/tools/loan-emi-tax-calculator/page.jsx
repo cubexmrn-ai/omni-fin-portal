@@ -5,6 +5,7 @@ import FAQAccordion from "@/components/FAQAccordion";
 import AdSlot from "@/components/AdSlot";
 import FinancialDisclaimerNote from "@/components/FinancialDisclaimerNote";
 import AeoCallout from "@/components/blog/AeoCallout";
+import RelatedTools from "@/components/tools/RelatedTools";
 import { buildMetadata } from "@/lib/pageMetadata";
 
 // Nov 3 2026 Vercel ISR-quota round: these calculator pages do no
@@ -55,7 +56,7 @@ const FAQS = [
   {
     question: "How accurate is the salary tax estimate?",
     answer:
-      "It uses the illustrative Pakistan FY2024-25 salaried-individual tax slabs, with no withholding, rebates, or non-salaried rates applied, and tax slabs change every fiscal year. For an actual filing, use FBR's own calculator or a tax professional.",
+      "It uses the illustrative Pakistan FY2026-27 salaried-individual tax slabs, with no withholding, rebates, or non-salaried rates applied, and tax slabs change every fiscal year. For an actual filing, use FBR's own calculator or a tax professional.",
   },
 ];
 
@@ -133,7 +134,7 @@ export default function LoanEmiTaxCalculatorPage() {
             calculator, sets.
           </p>
           <p className="mt-3">
-            The salary tax side uses Pakistan&apos;s FY2024-25 salaried-individual slab rates as a
+            The salary tax side uses Pakistan&apos;s FY2026-27 salaried-individual slab rates as a
             quick, illustrative estimate of take-home pay — useful for sanity-checking whether a
             loan&apos;s EMI fits comfortably inside your monthly income before you apply. It applies no
             withholding adjustments, zakat, provident fund deductions, or non-salaried (business)
@@ -152,19 +153,29 @@ export default function LoanEmiTaxCalculatorPage() {
               <li>P = loan principal borrowed</li>
               <li>r = monthly interest rate (annual rate ÷ 12)</li>
               <li>n = total number of monthly installments (tenure)</li>
-              <li>Tax estimate basis: Pakistan FY2024-25 salaried-individual slabs</li>
+              <li>Tax estimate basis: Pakistan FY2026-27 salaried-individual slabs</li>
             </ul>
           </div>
         </div>
 
         <div className="mt-6">
-          <AeoCallout answer="A loan EMI is calculated as EMI = P × r × (1 + r)ⁿ / ((1 + r)ⁿ − 1), where P is the principal borrowed, r is the monthly interest rate (annual rate ÷ 12), and n is the total number of monthly installments — this fixed payment covers both interest and principal so the loan is fully paid off by the end of its tenure. This tool also estimates Pakistan salaried-individual income tax using the FY2024-25 slab rates." />
+          <AeoCallout answer="A loan EMI is calculated as EMI = P × r × (1 + r)ⁿ / ((1 + r)ⁿ − 1), where P is the principal borrowed, r is the monthly interest rate (annual rate ÷ 12), and n is the total number of monthly installments — this fixed payment covers both interest and principal so the loan is fully paid off by the end of its tenure. This tool also estimates Pakistan salaried-individual income tax using the FY2026-27 slab rates." />
         </div>
 
         <FAQAccordion
           title="Loan EMI &amp; Salary Tax — Guide &amp; FAQs"
           subtitle="How amortization works, and what the tax estimate does and doesn't cover."
           items={FAQS}
+        />
+
+        {/* AUDIT FIX (2026-11-30): bidirectional internal linking. */}
+        <RelatedTools
+          items={[
+            { href: "/blog/mortgage-auto-loan-amortization-guide", label: "Mortgage, Auto Loan & EMI: The Complete Guide" },
+            { href: "/tools/gold-jewellery-calculator", label: "Gold & Jewellery Calculator" },
+            { href: "/calculators", label: "All Calculators" },
+            { href: "/tools", label: "All Household Tools" },
+          ]}
         />
       </section>
     </>

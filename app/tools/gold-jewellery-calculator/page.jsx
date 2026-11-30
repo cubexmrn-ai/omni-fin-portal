@@ -5,6 +5,7 @@ import FAQAccordion from "@/components/FAQAccordion";
 import AdSlot from "@/components/AdSlot";
 import FinancialDisclaimerNote from "@/components/FinancialDisclaimerNote";
 import AeoCallout from "@/components/blog/AeoCallout";
+import RelatedTools from "@/components/tools/RelatedTools";
 import { buildMetadata } from "@/lib/pageMetadata";
 
 // Nov 3 2026 Vercel ISR-quota round: these calculator pages do no
@@ -173,6 +174,16 @@ export default function GoldJewelleryCalculatorPage() {
           title="Gold &amp; Jewellery Pricing — Guide &amp; FAQs"
           subtitle="Making charges, old-gold exchange, and karat purity, explained."
           items={FAQS}
+        />
+
+        {/* AUDIT FIX (2026-11-30): bidirectional internal linking. */}
+        <RelatedTools
+          items={[
+            { href: "/blog/gold-making-charges-karat-purity-guide", label: "Gold Making Charges: The Complete Guide" },
+            { href: "/tools/zakat-calculator", label: "Zakat Calculator" },
+            { href: "/calculators", label: "All Calculators" },
+            { href: "/tools", label: "All Household Tools" },
+          ]}
         />
       </section>
     </>
