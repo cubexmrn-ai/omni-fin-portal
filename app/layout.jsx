@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import SiteDisclaimerModal from "@/components/SiteDisclaimerModal";
 import StickyBottomTicker from "@/components/StickyBottomTicker";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
+import PriceAlertsWatcher from "@/components/alerts/PriceAlertsWatcher";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
@@ -231,6 +232,7 @@ export default function RootLayout({ children }) {
             <SiteFooter />
             <StickyBottomTicker />
             <PwaInstallBanner />
+            <PriceAlertsWatcher />
           </BaseCurrencyProvider>
         </LanguageProvider>
       </body>

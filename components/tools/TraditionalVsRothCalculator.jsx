@@ -186,6 +186,24 @@ export default function TraditionalVsRothCalculator() {
                   </>
                 )}
               </p>
+
+              {/* Commit 2 (minor enhancement — this tool already had the
+                  takeaway paragraph above; adding the actionable next
+                  steps it was missing) */}
+              {result.betterAccount !== "tie" && (
+                <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-slate-600">
+                  <li>
+                    If your retirement tax rate is genuinely uncertain, splitting contributions
+                    between both account types hedges against guessing wrong.
+                  </li>
+                  <li>
+                    Expecting your tax rate to rise later (career growth, a paid-off mortgage) tilts
+                    the case toward Roth, even if the number above favors Traditional today.
+                  </li>
+                  <li>Check your plan&apos;s employer match rules — some only match Traditional contributions.</li>
+                </ul>
+              )}
+
               <p className="mt-2 text-[11px] text-slate-400">
                 This compares the same take-home-pay cost today, not the same nominal contribution
                 — the Roth side contributes the after-tax-equivalent amount. Your actual future tax

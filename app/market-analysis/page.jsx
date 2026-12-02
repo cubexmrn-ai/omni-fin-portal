@@ -10,8 +10,9 @@ import CorrelationMatrix from "@/components/market-analysis/CorrelationMatrix";
 import AdSlot from "@/components/AdSlot";
 import FinancialDisclaimerNote from "@/components/FinancialDisclaimerNote";
 import GoDeeperStrip from "@/components/GoDeeperStrip";
+import PlainEnglishTakeaway from "@/components/market-pulse/PlainEnglishTakeaway";
 import { getUnifiedRates } from "@/lib/marketData";
-import { getWatchlistSnapshot } from "@/lib/marketPulse";
+import { getWatchlistSnapshot, getCompositeSentiment, getVolatilityWatch } from "@/lib/marketPulse";
 import { buildMetadata } from "@/lib/pageMetadata";
 
 // Nov 2 2026 GSC round: this page sits at ~position 8.5 with real
@@ -71,6 +72,13 @@ export default async function MarketAnalysisPage() {
   // there's no second live-rate fetch for this one section.
   const watchlistRows = ratesData ? getWatchlistSnapshot(ratesData) : [];
 
+  // Commit 2 — same composite sentiment/volatility-watch engines the
+  // homepage's Hero already computes from this same ratesData shape,
+  // reused here to drive the plain-English takeaway below rather than
+  // inventing a page-specific version of either number.
+  const technical = ratesData ? getCompositeSentiment(ratesData) : null;
+  const volatility = ratesData ? getVolatilityWatch(ratesData) : null;
+
   return (
     <>
       <MarketAnalysisFAQStructuredData />
@@ -95,6 +103,10 @@ export default async function MarketAnalysisPage() {
           below the fold rather than competing with the chart for
           first attention. */}
       <MarketOverviewBoard />
+
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <PlainEnglishTakeaway technical={technical} volatility={volatility} ratesData={ratesData} />
+      </div>
 
       {/* `dark` activates AiTechnicalAnalysis's existing dark:-variant
           classes (already written throughout that component) so this

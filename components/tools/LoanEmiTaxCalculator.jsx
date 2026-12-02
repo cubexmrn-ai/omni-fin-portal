@@ -162,6 +162,28 @@ export default function LoanEmiTaxCalculator() {
                     </p>
                   </div>
                 </div>
+
+                {/* Commit 2 ("what this means for you" decision takeaway) —
+                    the three stat cards above were previously the whole
+                    story; this frames what the interest cost actually
+                    buys/costs in plain terms. */}
+                <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                  <p className="font-semibold">What this means for you</p>
+                  <p className="mt-1 leading-relaxed">
+                    Over the life of this loan, interest alone adds up to{" "}
+                    {Number(loanAmount) > 0
+                      ? `${Math.round((emiResult.totalInterestPaid / Number(loanAmount)) * 100)}%`
+                      : "a significant share"}{" "}
+                    on top of what you borrowed — you&apos;ll repay {formatNumber(emiResult.totalPayment)} in
+                    total for a {formatNumber(loanAmount)} loan.
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
+                    <li>A shorter tenure raises the monthly EMI but cuts total interest sharply — try a few tenures above to compare.</li>
+                    <li>Even one extra EMI payment a year toward principal can shave real time off the schedule.</li>
+                    <li>Compare this rate against other lenders before committing — a point or two of rate moves the total a lot.</li>
+                  </ul>
+                </div>
+
                 {emiResult.schedule.length > 0 && (
                   <>
                     <div className="mt-3 flex items-center justify-between">

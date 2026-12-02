@@ -311,6 +311,25 @@ export default function ZakatCalculator({ initialGoldGrams = 0 }) {
                 due this year.
               </p>
             )}
+
+            {/* Commit 2 ("what this means for you" decision takeaway) —
+                the below-nisab case already had a plain-English callout
+                above; this is the matching one for the "due" case, which
+                previously just showed the raw number with no next step. */}
+            {result.meetsNisab && (
+              <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                <p className="font-semibold">What this means for you</p>
+                <p className="mt-1 leading-relaxed">
+                  You owe {formatNumber(result.zakatDue)} {effectiveCurrency} — this is due once your
+                  zakat year (hawl) is complete, not spread across the year.
+                </p>
+                <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
+                  <li>Pay it in cash, or the cash-equivalent value of gold/silver/assets you hold.</li>
+                  <li>It&apos;s meant for eligible recipients (the Qur&apos;anic zakat categories) — a mosque or a reputable zakat fund can route it for you.</li>
+                  <li>Mark today&apos;s date as your hawl anchor so next year&apos;s calculation lines up.</li>
+                </ul>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleShare}

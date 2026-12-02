@@ -12,6 +12,9 @@ import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
 import { CURRENCIES, FALLBACK_RATES as FIAT_FALLBACK_RATES } from "@/lib/currencies";
 import { useBaseCurrency } from "@/lib/baseCurrencyContext";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
+import { buildPairSlug } from "@/lib/pairSlugs";
+import PinButton from "@/components/pins/PinButton";
+import SetAlertButton from "@/components/alerts/SetAlertButton";
 
 // ---------------------------------------------------------------------------
 // Static reference data (UI-level — the math itself lives in lib/conversionMath.js)
@@ -536,6 +539,30 @@ export default function GoldCalculator() {
                   </span>
                 )}
               </div>
+
+              {/* Commit 2 (point-of-use Pin + Alert) — metals only.
+                  Crude oil (the one `kind: "commodity"` asset here) has
+                  no "commodities" branch in lib/assetConversion.js's
+                  getUsdValue(), so getPairRate() could never resolve a
+                  commodity pair; offering a pin/alert that would silently
+                  never fire would be worse than not offering one. */}
+              {!isCommodity && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <PinButton
+                    label={`${isGold ? `${karatCode} ` : ""}${selectedAsset.label} → ${currencyCode}`}
+                    value={`${result.pricePerUnitFormatted} ${currencyCode}/${unitLabel?.toLowerCase()}`}
+                    href={`/converters/${buildPairSlug(assetCode, currencyCode)}`}
+                  />
+                  <SetAlertButton
+                    fromClass="metals"
+                    fromCode={assetCode}
+                    toClass="fiat"
+                    toCode={currencyCode}
+                    label={`${selectedAsset.label} → ${currencyCode}`}
+                    currentRate={Number.isFinite(baseUsdPrice * exchangeRate) ? baseUsdPrice * exchangeRate : null}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

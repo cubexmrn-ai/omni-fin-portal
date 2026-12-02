@@ -1,6 +1,8 @@
 import ConvertersTabs from "@/components/ConvertersTabs";
 import EconomicNewsStrip from "@/components/EconomicNewsStrip";
 import HomeMarketTicker from "@/components/HomeMarketTicker";
+import PinnedItemsSection from "@/components/PinnedItemsSection";
+import PlainEnglishTakeaway from "@/components/market-pulse/PlainEnglishTakeaway";
 import {
   Hero,
   PopularToolsSection,
@@ -146,6 +148,13 @@ export default async function HomePage() {
       <EconomicNewsStrip />
       <HomeMarketTicker />
       <Hero marketPulse={marketPulse} />
+      {/* Commit 2 — plain-English "What Moved & Why" for non-trader
+          visitors, directly under the Hero's more technical Market
+          Pulse cards; reuses the same technical/volatility/ratesData
+          already computed above for those cards. */}
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <PlainEnglishTakeaway technical={technical} volatility={volatility} ratesData={ratesData} />
+      </div>
       {/* id preserved here (rather than inside ConvertersTabs itself) so
           the nav's "/#metals-calculator" link and the hero's CTA above
           both still scroll to this section correctly. The glass frame
@@ -159,6 +168,11 @@ export default async function HomePage() {
         </div>
       </div>
       <EcosystemStructuredData />
+      {/* Commit 2 (High-Retention & Re-Visit Drivers) — renders nothing
+          for a visitor with zero pins, so this costs a first-time
+          visitor nothing; a returning one who pinned a conversion sees
+          it right here instead of only on /dashboard. */}
+      <PinnedItemsSection />
       <PopularToolsSection />
       <UnifiedSuiteSection />
       <AcademyRoadmapSection />

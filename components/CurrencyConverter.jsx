@@ -11,6 +11,9 @@ import {
 import { formatNumber as formatNumberSafe } from "@/lib/formatNumber";
 import { trackEvent } from "@/lib/gtag";
 import { estimateRemittanceComparison } from "@/lib/remittanceCalculators";
+import { buildAmountPairSlug } from "@/lib/pairSlugs";
+import PinButton from "@/components/pins/PinButton";
+import SetAlertButton from "@/components/alerts/SetAlertButton";
 
 const MATRIX_MULTIPLIERS = [1, 10, 100, 1000];
 
@@ -676,43 +679,41 @@ export default function CurrencyConverter({
               toCode={toCode}
               pairRate={pairRate}
             />
-          </div>
 
-          {/* Rate Matrix */}
-          <div className="mt-6">
-            <h3 className="text-sm font-semibold text-slate-700">
-              Quick Reference — {fromCode} to {toCode}
-            </h3>
-            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    <th className="px-4 py-2.5">{fromCode}</th>
-                    <th className="px-4 py-2.5 text-right">{toCode}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {MATRIX_MULTIPLIERS.map((multiplier) => {
-                    const rowValue = pairRate !== null ? multiplier * pairRate : null;
-                    return (
-                      <tr key={multiplier} className="bg-white">
-                        <td className="px-4 py-2.5 font-medium text-slate-700">
-                          {fromMeta?.symbol} {formatAmount(multiplier, 0)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
-                          {rowValue !== null
-                            ? `${toMeta?.symbol} ${formatAmount(rowValue, precisionFor(toClass, rowValue))}`
-                            : "—"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            {/* Commit 2 (point-of-use Pin + Alert) */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <PinButton
+                label={`${fromCode} → ${toCode}`}
+                value={
+                  convertedAmount !== null
+                    ? `${formatAmount(amount, 0)} ${fromCode} = ${toMeta?.symbol || ""}${formatAmount(
+                        convertedAmount,
+                        precisionFor(toClass, convertedAmount)
+                      )} ${toCode}`
+                    : ""
+                }
+                href={`/converters/${buildAmountPairSlug(amount || 1, fromCode, toCode)}`}
+              />
+              <SetAlertButton
+                fromClass={fromClass}
+                fromCode={fromCode}
+                toClass={toClass}
+                toCode={toCode}
+                label={`${fromCode} → ${toCode}`}
+                currentRate={pairRate}
+              />
             </div>
           </div>
 
-          {/* Remittance / Bank-Spread Comparison */}
+          {/* Remittance / Bank-Spread Comparison — DEC 2026 "ELEVATE"
+              PASS (User-First Product Audit, Add #4): this already
+              existed (built 2026-11-30, lib/remittanceCalculators.js)
+              but previously rendered AFTER the Rate Matrix table below,
+              so a visitor sending money home had to scroll past a
+              generic multiplier table to find it. Moved up to render
+              immediately after the main converted-amount result instead
+              — no new comparator was built, this is purely a render-
+              order change plus the ConvertersHero promo line below. */}
           {remittanceComparison && (
             <div className="mt-6">
               <h3 className="text-sm font-semibold text-slate-700">
@@ -752,6 +753,40 @@ export default function CurrencyConverter({
               </p>
             </div>
           )}
+
+          {/* Rate Matrix */}
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold text-slate-700">
+              Quick Reference — {fromCode} to {toCode}
+            </h3>
+            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <th className="px-4 py-2.5">{fromCode}</th>
+                    <th className="px-4 py-2.5 text-right">{toCode}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {MATRIX_MULTIPLIERS.map((multiplier) => {
+                    const rowValue = pairRate !== null ? multiplier * pairRate : null;
+                    return (
+                      <tr key={multiplier} className="bg-white">
+                        <td className="px-4 py-2.5 font-medium text-slate-700">
+                          {fromMeta?.symbol} {formatAmount(multiplier, 0)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
+                          {rowValue !== null
+                            ? `${toMeta?.symbol} ${formatAmount(rowValue, precisionFor(toClass, rowValue))}`
+                            : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <button

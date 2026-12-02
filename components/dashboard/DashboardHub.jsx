@@ -23,11 +23,13 @@ import { useAcademyProgress } from "@/hooks/useAcademyProgress";
 import { useDashboardPresets } from "@/hooks/useDashboardPresets";
 import { useTradeSetups } from "@/hooks/useTradeSetups";
 import { useSentimentVotes } from "@/hooks/useSentimentVotes";
+import { usePriceAlerts } from "@/hooks/usePriceAlerts";
 import { useBaseCurrency } from "@/lib/baseCurrencyContext";
 import TradingLabSummaryCard from "@/components/dashboard/TradingLabSummaryCard";
 import AcademyProgressCard from "@/components/dashboard/AcademyProgressCard";
 import PresetsCard from "@/components/dashboard/PresetsCard";
 import CommunityActivityCard from "@/components/dashboard/CommunityActivityCard";
+import PriceAlertsCard from "@/components/dashboard/PriceAlertsCard";
 
 // A single live-price snapshot is enough for the dashboard's Floating
 // PnL figure (unlike the Lab itself, this page doesn't need a live
@@ -42,6 +44,13 @@ export default function DashboardHub() {
   const presets = useDashboardPresets();
   const { hydrated: setupsHydrated, allSetups } = useTradeSetups();
   const { hydrated: sentimentHydrated, castVotesCount } = useSentimentVotes();
+  const {
+    hydrated: alertsHydrated,
+    activeAlerts,
+    triggeredAlerts,
+    removeAlert,
+    clearTriggered,
+  } = usePriceAlerts();
 
   const pollPrices = useCallback(async () => {
     try {
@@ -103,6 +112,13 @@ export default function DashboardHub() {
             setupsShared={setupsShared}
             votesCast={castVotesCount}
             hydrated={communityHydrated}
+          />
+          <PriceAlertsCard
+            activeAlerts={activeAlerts}
+            triggeredAlerts={triggeredAlerts}
+            removeAlert={removeAlert}
+            clearTriggered={clearTriggered}
+            hydrated={alertsHydrated}
           />
         </div>
 
