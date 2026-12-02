@@ -4,8 +4,7 @@ import SiteStructuredData from "@/components/SiteStructuredData";
 import AdSense from "@/components/AdSense";
 import { BaseCurrencyProvider } from "@/lib/baseCurrencyContext";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import TranslationDisclaimerModal from "@/components/TranslationDisclaimerModal";
-import ComplianceDisclaimerModal from "@/components/ComplianceDisclaimerModal";
+import SiteDisclaimerModal from "@/components/SiteDisclaimerModal";
 import StickyBottomTicker from "@/components/StickyBottomTicker";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
@@ -126,6 +125,11 @@ const FOOTER_LINKS = [
   { label: "Terms of Service", href: "/terms" },
   { label: "Financial Disclaimer", href: "/disclaimer" },
   { label: "Sitemap", href: "/sitemap.xml" },
+  // Dec 2026 de-clutter pass: the one remaining link to the 9 generic
+  // browser utilities (now at /extras, out of primary nav) — footer
+  // only, last in the list, so it's reachable without competing with
+  // the finance-focused links above it. See app/extras/page.jsx.
+  { label: "Extras", href: "/extras" },
 ];
 
 function SiteFooter() {
@@ -218,8 +222,7 @@ export default function RootLayout({ children }) {
         <GoogleAnalytics />
         <LanguageProvider>
           <BaseCurrencyProvider>
-            <TranslationDisclaimerModal />
-            <ComplianceDisclaimerModal />
+            <SiteDisclaimerModal />
             <SiteStructuredData />
             <Header />
             <main id="dashboard" className="flex-1">

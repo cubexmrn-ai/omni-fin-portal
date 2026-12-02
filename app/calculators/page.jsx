@@ -1838,9 +1838,29 @@ export default function CalculatorsPage() {
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Trading Calculator Suite
           </h1>
+          {/* Audience framing (User-First Product Audit, Fix/Polish #1)
+              — this page used to describe itself as being "for traders
+              and households" in the same breath, which left a
+              household visitor scrolling through Lot Size/Pip
+              Value/Margin jargon before realizing this wasn't the page
+              they wanted. Explicit framing now, mirroring /tools'
+              own opposite-direction line. */}
+          <p className="mt-3 max-w-2xl text-sm font-semibold text-brand-700">
+            Forex, Gold &amp; Active Trading Calculators — position sizing, pip value, margin
+            and leverage, for people actively trading, not everyday household money decisions.
+          </p>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            One unified, high-utility calculator for traders and households — position sizing,
-            pip value, risk/reward, margin, and wealth growth, all synced to live rates.
+            One unified, high-utility calculator synced to live rates: position sizing, pip
+            value, risk/reward, margin, and wealth growth. Looking for loan, Zakat, savings,
+            or retirement calculators instead?{" "}
+            {/* Plain <a>, not next/link's Link — this file's own
+                header comment documents a deliberate zero-project-
+                import rule (React + the browser fetch API only) for
+                deploy resilience, and a framework import is still an
+                import this file has chosen to have none of. */}
+            <a href="/tools" className="font-semibold text-brand-600 hover:underline">
+              Go to Household Finance Tools →
+            </a>
           </p>
         </div>
       </section>

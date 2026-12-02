@@ -80,27 +80,26 @@ export default async function MarketAnalysisPage() {
         <FinancialDisclaimerNote />
       </div>
 
-      {/* INSTITUTIONAL TERMINAL RESTRUCTURE — fixed top-to-bottom
-          order is now: (1) the On-Demand AI Technical Analysis tool
-          itself, as this page's real hero (the single richest tool on
-          the page, now the very first thing a visitor interacts with,
-          not buried at the bottom of MarketOverviewBoard); (2) the
-          Macro Economic Heatmap & Impact Dial Dashboard directly below
-          it; (3) the sentiment pulse dial (MarketAnalysisExplorer — the
-          old "AI Video Insights" grid it used to filter has been
-          deleted entirely, see that component's own header comment);
-          (4) the live ticker strip + full chart (MarketOverviewBoard,
-          with its own AiTechnicalAnalysis instance removed — see that
-          component's header comment); (5) the FAQ. The YouTube-to-blog
-          "Market Insights & Video Summaries" section that used to sit
-          between (3) and (4) has been removed entirely along with its
-          whole admin/ingestion pipeline — nothing stands in its place,
-          so the sentiment dial section flows straight into the live
-          chart. */}
+      {/* DEC 2026 DE-CLUTTER PASS (User-First Product Audit,
+          Remove/Trim #3) — MarketOverviewBoard (the live ticker strip
+          + full chart) moved up to lead, directly under the
+          disclaimer: a visitor who searched "gold price today" or
+          "live forex chart" gets the actual price/chart first, not
+          after an AI terminal, a macro heatmap, and a correlation
+          card. It was previously dead last, below even the sentiment
+          dial — exactly backwards for that search intent. Everything
+          below here is now explicitly "go deeper" material for a
+          visitor who's still here after the snapshot, culminating in
+          the Correlation Matrix (see its own relocation note below)
+          immediately before the "go deeper" links, i.e. genuinely
+          below the fold rather than competing with the chart for
+          first attention. */}
+      <MarketOverviewBoard />
+
       {/* `dark` activates AiTechnicalAnalysis's existing dark:-variant
           classes (already written throughout that component) so this
-          hero slot gets the full high-contrast terminal look rather
-          than a light card dropped onto a dark section background. */}
+          slot gets the full high-contrast terminal look rather than a
+          light card dropped onto a dark section background. */}
       {/* PHASE 3 ADDITION: the Watchlist Strip sits directly below the
           AI Technical Analysis panel it controls — a "workspace"
           layout rather than a single-instrument snapshot. Clicking any
@@ -126,22 +125,29 @@ export default async function MarketAnalysisPage() {
         <div className="mt-5 rounded-2xl border border-white/10 bg-ink p-4 sm:p-6">
           <EconomicHeatmapDashboard ratesData={ratesData} />
         </div>
-        {/* PHASE 3 ADDITION: client-side asset correlation card — see
-            CorrelationMatrix.jsx's header comment for why this builds
-            a real correlation from live session samples rather than
-            faking a historical one with no data behind it. */}
-        <div className="mt-5">
-          <CorrelationMatrix initialRatesData={ratesData} />
-        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <MarketAnalysisExplorer ratesData={ratesData} />
       </section>
 
-      <MarketOverviewBoard />
+      {/* DEC 2026 DE-CLUTTER PASS — Correlation Matrix moved down from
+          the Heatmap section above (it used to sit directly under it,
+          two heavy technical widgets back-to-back before a visitor
+          ever saw a price). It's a genuinely useful tool for someone
+          who already knows what they're looking at, but low value-per-
+          pixel for the "gold price today" search intent this page
+          mostly serves — so it's now the last heavy widget on the
+          page, directly before "go deeper," not competing with the
+          live chart for first attention. See CorrelationMatrix.jsx's
+          own header comment for why this builds a real correlation
+          from live session samples rather than faking a historical one
+          with no data behind it. */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
+        <CorrelationMatrix initialRatesData={ratesData} />
+      </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
         <GoDeeperStrip source="market_analysis" />
       </div>
 

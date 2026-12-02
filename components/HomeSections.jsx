@@ -19,14 +19,24 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CURRENCIES } from "@/lib/currencies";
 import { CRYPTO_ASSETS } from "@/lib/crypto";
 import { BLOG_POSTS } from "@/lib/blogPosts";
+import { useAcademyProgress } from "@/hooks/useAcademyProgress";
 import UniversalSmartSearch from "@/components/UniversalSmartSearch";
 
+// `levelId` maps each homepage teaser card to lib/academyData.js's own
+// level id (order 1-5 = rookie/apprentice/analyst/strategist/pro-trader)
+// so AcademyRoadmapSection below can ask useAcademyProgress().isLevelUnlocked()
+// for this browser's REAL unlock state, instead of the hardcoded
+// `locked: true` for levels 2-5 this array used to carry. That
+// hardcoded version never changed no matter how much of the curriculum
+// a returning visitor had actually completed — a static, perpetually
+// "4 of 5 levels locked" teaser on the page most visitors see most
+// often (the User-First Product Audit's Academy-honesty finding).
 const ACADEMY_LEVELS = [
-  { order: 1, titleKey: "level1Title", subKey: "level1Sub", theme: "emerald", locked: false },
-  { order: 2, titleKey: "level2Title", subKey: "level2Sub", theme: "blue", locked: true },
-  { order: 3, titleKey: "level3Title", subKey: "level3Sub", theme: "violet", locked: true },
-  { order: 4, titleKey: "level4Title", subKey: "level4Sub", theme: "amber", locked: true },
-  { order: 5, titleKey: "level5Title", subKey: "level5Sub", theme: "rose", locked: true },
+  { order: 1, levelId: "rookie", titleKey: "level1Title", subKey: "level1Sub", theme: "emerald" },
+  { order: 2, levelId: "apprentice", titleKey: "level2Title", subKey: "level2Sub", theme: "blue" },
+  { order: 3, levelId: "analyst", titleKey: "level3Title", subKey: "level3Sub", theme: "violet" },
+  { order: 4, levelId: "strategist", titleKey: "level4Title", subKey: "level4Sub", theme: "amber" },
+  { order: 5, levelId: "pro-trader", titleKey: "level5Title", subKey: "level5Sub", theme: "rose" },
 ];
 
 const ACADEMY_THEME_DOT = {
@@ -418,6 +428,13 @@ export function UnifiedSuiteSection() {
 
 export function AcademyRoadmapSection() {
   const { t } = useLanguage();
+  // Real per-browser progress (hooks/useAcademyProgress.js) rather than
+  // a hardcoded "levels 2-5 are always locked" display — see the
+  // ACADEMY_LEVELS comment above for why. Before hydration this reads
+  // as the same safe default as before (Level 1 unlocked, the rest
+  // not), so there's no SSR/client markup mismatch.
+  const { isLevelUnlocked } = useAcademyProgress();
+
   return (
     <section
       aria-labelledby="academy-roadmap-heading"
@@ -439,31 +456,44 @@ export function AcademyRoadmapSection() {
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {ACADEMY_LEVELS.map((level) => (
-          <div
-            key={level.order}
-            className="relative overflow-hidden rounded-2xl border border-blue-500/40 bg-slate-900 p-5 text-white shadow-card"
-          >
-            <div className="flex items-center justify-between">
-              <span className={`h-2 w-2 rounded-full ${ACADEMY_THEME_DOT[level.theme]}`} />
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                {t("levelWord")} {level.order}
-              </span>
-            </div>
-            <h3 className="mt-3 text-base font-bold">{t(level.titleKey)}</h3>
-            <p className="mt-1 text-xs text-slate-400">{t(level.subKey)}</p>
+        {ACADEMY_LEVELS.map((level) => {
+          const locked = !isLevelUnlocked(level.levelId);
+          return (
+            <div
+              key={level.order}
+              className="relative overflow-hidden rounded-2xl border border-blue-500/40 bg-slate-900 p-5 text-white shadow-card"
+            >
+              <div className="flex items-center justify-between">
+                <span className={`h-2 w-2 rounded-full ${ACADEMY_THEME_DOT[level.theme]}`} />
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  {t("levelWord")} {level.order}
+                </span>
+              </div>
+              <h3 className="mt-3 text-base font-bold">{t(level.titleKey)}</h3>
+              <p className="mt-1 text-xs text-slate-400">{t(level.subKey)}</p>
 
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-              <span className="text-slate-400">{t("quizCheckpoint")}</span>
-              {level.locked ? (
-                <span className="font-semibold text-amber-400">{t("locked")}</span>
-              ) : (
-                <span className="font-semibold text-emerald-400">{t("unlocked")}</span>
-              )}
+              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
+                <span className="text-slate-400">{t("quizCheckpoint")}</span>
+                {locked ? (
+                  <span className="font-semibold text-amber-400">{t("locked")}</span>
+                ) : (
+                  <span className="font-semibold text-emerald-400">{t("unlocked")}</span>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+
+      {/* Academy-honesty fix (User-First Product Audit) — "Locked" above
+          describes the sequential Master Path only; every level's
+          actual lessons are already written and freely browsable right
+          now via the Academy's category tracks, so this teaser
+          shouldn't read as "4 of 5 levels aren't built yet." */}
+      <p className="mt-3 text-xs text-slate-400">
+        &ldquo;{t("locked")}&rdquo; applies to the guided Master Path only — every level&apos;s
+        lessons are already live and browsable anytime via the Academy&apos;s category tracks.
+      </p>
     </section>
   );
 }

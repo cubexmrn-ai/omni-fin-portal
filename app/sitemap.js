@@ -77,8 +77,12 @@ export default async function sitemap() {
     // Routes stay live (noIndex: true in each page's own metadata —
     // see lib/pageMetadata.js) for anyone who already bookmarked/
     // linked one; they're just no longer offered to Google for
-    // crawling/indexing priority. See components/Header.jsx for the
-    // matching nav de-emphasis.
+    // crawling/indexing priority. Dec 2026 de-clutter pass carried
+    // this all the way through: they're also out of components/
+    // Header.jsx's primary nav now and out of /tools' own grid,
+    // living instead at /extras (itself noIndex'd, footer-linked
+    // only, and — same as these 9 — deliberately left out of this
+    // sitemap).
     { path: "/market-analysis", changeFrequency: "daily", priority: 0.9 },
     // NOT /market-analysis/ai-news — that route is a 308 permanent
     // redirect to /ai-news now (see app/market-analysis/ai-news/

@@ -59,10 +59,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LANGUAGES } from "@/lib/i18n/translations";
 import PwaInstallHeaderButton from "@/components/PwaInstallHeaderButton";
 
-// FINANCIAL_TOOLS_LINKS — unchanged from before the Utility Tools Suite
-// launch (see ToolsCalculatorsDropdown's header note below for how
-// this and UTILITY_TOOLS_LINKS are rendered as two labeled groups
-// inside the same dropdown, rather than as one flat list).
+// FINANCIAL_TOOLS_LINKS — the dropdown's only group as of the Dec 2026
+// de-clutter pass (the Utility Tools group that used to sit alongside
+// it moved to /extras — see the removed UTILITY_TOOLS_LINKS note
+// below, by ToolsCalculatorsDropdown).
 const FINANCIAL_TOOLS_LINKS = [
   {
     label: "Metals & Commodities Converter",
@@ -86,55 +86,16 @@ const FINANCIAL_TOOLS_LINKS = [
   },
 ];
 
-// UTILITY_TOOLS_LINKS — the 100%-client-side Utility Tools Suite
-// (see app/tools/page.jsx's own "Utility Tools" grid, the single
-// source of truth this list mirrors for nav purposes) plus the one
-// AI-backed tool (Document Summarizer). Kept as a separate array from
-// FINANCIAL_TOOLS_LINKS specifically so the dropdown/mobile nav can
-// render them as two distinct, labeled groups instead of one long
-// undifferentiated list.
-const UTILITY_TOOLS_LINKS = [
-  {
-    label: "Word Counter",
-    description: "Live word, character, sentence & paragraph counts.",
-    href: "/tools/word-counter",
-  },
-  {
-    label: "JSON Formatter",
-    description: "Format, validate, and minify JSON instantly.",
-    href: "/tools/json-formatter",
-  },
-  {
-    label: "Case Converter",
-    description: "UPPERCASE, Title Case, camelCase, slug, and more.",
-    href: "/tools/case-converter",
-  },
-  {
-    label: "Base64 Encoder/Decoder",
-    description: "Unicode-safe Base64 encoding and decoding.",
-    href: "/tools/base64-encoder",
-  },
-  {
-    label: "Password Generator",
-    description: "Cryptographically secure, adjustable-length passwords.",
-    href: "/tools/password-generator",
-  },
-  {
-    label: "Image Compressor",
-    description: "Resize and compress JPEG, WebP, or PNG images.",
-    href: "/tools/image-compressor",
-  },
-  {
-    label: "Markdown Editor",
-    description: "Live-preview Markdown editor with .md/.html export.",
-    href: "/tools/markdown-editor",
-  },
-  {
-    label: "Document Summarizer",
-    description: "AI-generated bullet-point summaries (Gemini).",
-    href: "/tools/document-summarizer",
-  },
-];
+// UTILITY_TOOLS_LINKS was removed from primary nav in the Dec 2026
+// de-clutter pass: every one of those 9 pages is already `noIndex:
+// true` (see lib/pageMetadata.js usage on each) and app/sitemap.js
+// already excludes them from Google's crawl priority with a comment
+// pointing back at this file for "the matching nav de-emphasis" — but
+// until now they were still fully promoted here, in both this
+// dropdown and the mobile accordion below, which actively contradicted
+// that decision. They now live only at /extras (footer-linked, not
+// primary-nav-linked), which is the de-emphasis app/sitemap.js's
+// comment was describing. See app/extras/page.jsx.
 
 // `labelKey` maps each link to lib/i18n/translations.js's dictionary;
 // `label` stays as the English fallback/default for anywhere this
@@ -191,7 +152,11 @@ function HeaderLogo() {
 
 /** The "Tools & Calculators" dropdown — click-to-toggle (works on
  * touch and desktop alike), closes on outside click, Escape, or
- * choosing a link. */
+ * choosing a link. As of the Dec 2026 de-clutter pass this is a
+ * single, unlabeled group of the 4 Financial Calculators links (the
+ * "Utility Tools" group that used to sit below a divider here has
+ * moved to /extras — see the removed UTILITY_TOOLS_LINKS note above),
+ * so there's no longer a second group heading to divide it from. */
 function ToolsCalculatorsDropdown() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -237,28 +202,7 @@ function ToolsCalculatorsDropdown() {
           role="menu"
           className="absolute left-0 top-full z-50 mt-1 w-80 max-h-[28rem] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl shadow-slate-900/10"
         >
-          <p className="px-4 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-            Financial Calculators
-          </p>
           {FINANCIAL_TOOLS_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="block px-4 py-2.5 transition-colors hover:bg-slate-50"
-            >
-              <span className="block text-sm font-semibold text-slate-900">{item.label}</span>
-              <span className="mt-0.5 block text-xs text-slate-500">{item.description}</span>
-            </Link>
-          ))}
-
-          <div className="my-1.5 border-t border-slate-100" />
-
-          <p className="px-4 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-            Utility Tools
-          </p>
-          {UTILITY_TOOLS_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -368,52 +312,6 @@ function LanguageSelect({ className = "" }) {
         <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </label>
-  );
-}
-
-/** A single collapsible group inside the mobile nav drawer — closed by
- * default, expands/collapses smoothly via a CSS grid-rows transition
- * (no JS height measurement needed: animating 0fr -> 1fr on a grid
- * track animates its rendered height smoothly, and the inner
- * `overflow-hidden` wrapper clips the content while collapsed). Used
- * for "Financial Calculators" and "Utility Tools" so the drawer opens
- * short by default instead of dumping both full sub-lists on screen
- * immediately. */
-function MobileNavAccordionSection({ title, items, onLinkClick }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="mt-1">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-600"
-      >
-        {title}
-        <span className={`text-sm transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden="true">
-          ▾
-        </span>
-      </button>
-      <div
-        className={`grid transition-all duration-200 ease-in-out ${
-          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
-        <div className="overflow-hidden">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onLinkClick}
-              className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -534,17 +432,19 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile nav — flattened (no hover dropdown on touch), closed
-          short by default: "Financial Calculators" and "Utility
-          Tools" are collapsible accordions (MobileNavAccordionSection,
-          closed until tapped) rather than two always-expanded
-          sub-lists, so opening the drawer doesn't immediately dump 12
-          extra links on screen. The drawer itself is height-capped
-          with its own scroll (max-h-[calc(100vh-4rem)] overflow-y-auto
-          — 4rem matches the h-16 header above it) so every link below
-          the fold (News, Journal, Community, About, etc.) is reachable
-          by scrolling the drawer, not the background page — which is
-          itself scroll-locked while open (see the useEffect above). */}
+      {/* Mobile nav — flattened (no hover dropdown on touch). As of the
+          Dec 2026 de-clutter pass the "Utility Tools" accordion group
+          is gone (those 9 pages moved to /extras, footer-linked only —
+          see the removed UTILITY_TOOLS_LINKS note above), which leaves
+          just the 4 Financial Calculators links — too short a list to
+          need its own collapsible accordion now, so they're rendered
+          flat under a small label instead. The drawer itself is
+          height-capped with its own scroll (max-h-[calc(100vh-4rem)]
+          overflow-y-auto — 4rem matches the h-16 header above it) so
+          every link below the fold (News, Journal, About, etc.) is
+          reachable by scrolling the drawer, not the background page —
+          which is itself scroll-locked while open (see the useEffect
+          above). */}
       {mobileOpen && (
         <nav
           className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-100 px-4 py-3 md:hidden"
@@ -580,17 +480,19 @@ export default function Header() {
               My Dashboard
             </Link>
 
-            <MobileNavAccordionSection
-              title={t("toolsCalculators")}
-              items={FINANCIAL_TOOLS_LINKS}
-              onLinkClick={() => setMobileOpen(false)}
-            />
-
-            <MobileNavAccordionSection
-              title="Utility Tools"
-              items={UTILITY_TOOLS_LINKS}
-              onLinkClick={() => setMobileOpen(false)}
-            />
+            <p className="mt-2 px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              {t("toolsCalculators")}
+            </p>
+            {FINANCIAL_TOOLS_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              >
+                {item.label}
+              </Link>
+            ))}
 
             <div className="mt-2 border-t border-slate-100 pt-2">
               {OTHER_NAV_LINKS.map((link) => (
