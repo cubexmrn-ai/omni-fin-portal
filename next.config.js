@@ -5,32 +5,21 @@ const nextConfig = {
     ignoreDuringBuilds: false,
   },
 
-  // Canonical-host redirect: every URL this project generates (sitemap
-  // entries via lib/siteUrl.js's getSiteUrl(), robots.txt's Sitemap:
-  // line, canonical/OG tags) is hardcoded to the `www` host — but
-  // Vercel was serving the bare apex domain (omnifinportal.com, no
-  // www) directly too, with no redirect between the two. That split
-  // the site across two hosts with identical content and no
-  // consolidation signal, which is very likely why Google Search
-  // Console reported "No referring sitemaps detected" for a
-  // URL-prefix property verified on the apex domain: crawling its
-  // robots.txt found a Sitemap: line pointing at a DIFFERENT host
-  // (www), which GSC doesn't credit as that property's own sitemap.
-  //
-  // This permanently (308) redirects any request arriving on the bare
-  // apex host to the same path on www.omnifinportal.com, so there is
-  // exactly one serving host site-wide, matching what every canonical
-  // tag and the sitemap already claim. Matched by exact Host header
-  // value, so it never fires in local dev (host is localhost) or for
-  // www itself (a different exact string).
+  // Canonical-host redirect (apex -> www) moved OUT of here and into
+  // middleware.js (Dec 2026 AdSense audit fix) — see that file's
+  // header comment for the full story. In short: this rule used to
+  // live here and 308-redirect the bare apex host to www for every
+  // path including /ads.txt, which stacked a SECOND redirect hop on
+  // top of Vercel's own unavoidable platform-level HTTP->HTTPS
+  // upgrade and made Google AdSense's ads.txt crawler (which only
+  // guarantees it follows one hop) report ads.txt as "Not found" even
+  // though the file was present and correct the whole time.
+  // middleware.js now does the exact same apex->www redirect for
+  // every other path, but explicitly excludes ads.txt/robots.txt/
+  // sitemap.xml via its matcher so those three keep serving with a
+  // plain 200 on whichever host was requested, zero extra hops.
   async redirects() {
     return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "omnifinportal.com" }],
-        destination: "https://www.omnifinportal.com/:path*",
-        permanent: true,
-      },
       // AUDIT FIX (Nov 2026 YMYL/trust pass — keyword cannibalization):
       // three /blog/[slug] pairs in lib/blogPosts.js each targeted the
       // same search intent on two URLs; each narrower post's content
