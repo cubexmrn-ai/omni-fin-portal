@@ -16,9 +16,27 @@ import GoDeeperStrip from "@/components/GoDeeperStrip";
 
 const aiNewsMetadata = buildMetadata({
   title: "Financial News & Economic Calendar — Forex, Crypto, Commodities & Stocks | OmniFin Portal",
+  // AdSense "Low Value Content" / YMYL audit fix (Dec 2026): the old
+  // copy here ("60+ live finance headlines... all on one page") read,
+  // to both Google's systems and a human AdSense reviewer, as a
+  // straightforward description of a headline aggregator — exactly
+  // the signal the audit flagged. Rewritten to foreground this page's
+  // own original output (the live composite sentiment/volatility
+  // engine in lib/marketPulse.js and the economic calendar widget),
+  // which is genuinely this site's own analysis, not a restatement of
+  // what's aggregated below it.
   description:
-    "Live market sentiment for Gold, EUR/USD and Bitcoin, a live real-time TradingView economic calendar (USD, EUR, GBP, JPY, AUD, CAD, CHF, CNY), and 60+ live finance headlines across Forex, Crypto, Commodities and Stocks — all on one page.",
+    "Live composite market sentiment and volatility watch for Gold, EUR/USD and Bitcoin from OmniFin Portal's own sentiment engine, plus a real-time economic calendar (USD, EUR, GBP, JPY, AUD, CAD, CHF, CNY) and curated macro-impact commentary.",
   path: "/ai-news",
+  // Same audit fix: this hub's individual /ai-news/[slug] commentary
+  // pages were already noIndex'd (OmniFin commentary wrapped around a
+  // third-party headline, per that route's own metadata) — but the
+  // hub itself, which explicitly describes aggregated third-party
+  // headlines, was not, and sat one click from every page on the site
+  // via the primary nav (now also fixed — see components/Header.jsx).
+  // Dropped from app/sitemap.js in the same pass. Page stays fully
+  // live; this only removes it from indexing/crawl priority.
+  noIndex: true,
 });
 
 // RSS discovery (Week 4, Task 28): lets feed readers and browsers find

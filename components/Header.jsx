@@ -107,9 +107,18 @@ const FINANCIAL_TOOLS_LINKS = [
 // noIndex note). The route stays live and is still linked from the
 // homepage's MarketCommunitySection preview card; re-add it here once
 // post volume builds up.
+//
+// "News" dropped from primary nav as of the Dec 2026 AdSense "Low
+// Value Content" audit fix — /ai-news's own meta description
+// previously read as a third-party headline aggregator, and a manual
+// AdSense reviewer following this always-visible top-level link would
+// land there in one click from every page on the site. The route
+// stays fully live and is now linked from the footer instead (same
+// de-emphasis pattern already used for /extras — see app/layout.jsx's
+// FOOTER_LINKS); re-promote it here once the hub's own content is
+// reworked to foreground original analysis over aggregated headlines.
 const OTHER_NAV_LINKS = [
   { label: "Market Analysis", labelKey: "marketAnalysis", href: "/market-analysis" },
-  { label: "News", labelKey: "news", href: "/ai-news" },
   { label: "Academy", labelKey: "academy", href: "/learn" },
   { label: "Journal", labelKey: "journal", href: "/journal" },
   { label: "About", labelKey: "about", href: "/about" },

@@ -120,6 +120,10 @@ export const viewport = {
 
 const FOOTER_LINKS = [
   { label: "Guides", href: "/blog" },
+  // Dec 2026 AdSense "Low Value Content" audit fix: moved here from
+  // components/Header.jsx's primary nav — see that file's comment
+  // above OTHER_NAV_LINKS. Route stays live, just de-emphasized.
+  { label: "News", href: "/ai-news" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },

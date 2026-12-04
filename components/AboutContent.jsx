@@ -177,9 +177,20 @@ export default function AboutContent() {
               rather than presented as OmniFin&apos;s own first-party research.
             </li>
             <li>
-              Guides are reviewed for accuracy against current data before publishing and
-              revisited when the underlying numbers move meaningfully — see each guide&apos;s own
-              &ldquo;Reviewed and updated&rdquo; date.
+              {/* AdSense "Low Value Content" / YMYL trust-consistency
+                  audit fix (Dec 2026): this used to assert every guide
+                  shows a "Reviewed and updated" date, but
+                  app/blog/[slug]/page.jsx's byline (by design) only
+                  displays that specific label once a guide's updatedAt
+                  actually diverges from its publishedAt — until a
+                  guide is genuinely revised, its byline honestly shows
+                  "Reviewed against OmniFin's own live market data
+                  before publishing" instead. Reworded to describe both
+                  real states rather than promising a label a reviewer
+                  won't currently find on any guide. */}
+              Guides are reviewed for accuracy against current data before publishing — see each
+              guide&apos;s own byline — and revisited, with a visible &ldquo;Reviewed and
+              updated&rdquo; date, whenever the underlying numbers move meaningfully.
             </li>
             <li>
               AI-assisted analysis and simulated figures are always labeled as such, never

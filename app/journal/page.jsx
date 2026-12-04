@@ -17,6 +17,14 @@ export const metadata = buildMetadata({
   description:
     "A free, private trading and asset journal: log Forex & crypto trades, stock investments, and real estate/rental income, with automatic P&L and cap-rate figures, plus CSV/JSON export and import. Stored locally in your browser.",
   path: "/journal",
+  // AdSense "Low Value Content" audit fix (Dec 2026): entirely
+  // localStorage-driven (JournalHub.jsx), with no server-side data —
+  // Googlebot and any first-time visitor with a clean browser profile
+  // see the literal empty state ("No entries yet — add your first one
+  // above.") every time, not real content. Also dropped from
+  // app/sitemap.js in the same pass. Still fully live for real,
+  // returning visitors with actual saved entries.
+  noIndex: true,
 });
 
 export default function JournalPage() {

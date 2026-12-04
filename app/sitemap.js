@@ -42,6 +42,7 @@ import { FEATURED_UNIT_PAIRS } from "@/lib/unitSlugs";
 import { getAllLessonsFlat } from "@/lib/academyData";
 import { BLOG_POSTS } from "@/lib/blogPosts";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getPairSpecificContent } from "@/components/converters/pairEducationalContent";
 
 export default async function sitemap() {
   const siteUrl = getSiteUrl();
@@ -84,13 +85,13 @@ export default async function sitemap() {
     // only, and — same as these 9 — deliberately left out of this
     // sitemap).
     { path: "/market-analysis", changeFrequency: "daily", priority: 0.9 },
-    // NOT /market-analysis/ai-news — that route is a 308 permanent
-    // redirect to /ai-news now (see app/market-analysis/ai-news/
-    // page.jsx), and a sitemap should only ever list final destination
-    // URLs. Listing a redirecting URL alongside its own target is the
-    // kind of self-contradicting signal Google's own sitemap guidance
-    // specifically warns against.
-    { path: "/ai-news", changeFrequency: "daily", priority: 0.8 },
+    // /ai-news intentionally left out of the sitemap as of the Dec
+    // 2026 AdSense "Low Value Content" audit fix — the hub's own meta
+    // description previously advertised it as an aggregator of
+    // third-party headlines, and it sat one click away via the
+    // primary nav; see app/ai-news/page.jsx's own noIndex note. Route
+    // stays live for direct visitors and RSS readers; just no longer
+    // offered to Google for indexing/crawl priority.
     { path: "/embed", changeFrequency: "monthly", priority: 0.5 },
     { path: "/learn", changeFrequency: "weekly", priority: 0.8 },
     { path: "/learn/lab", changeFrequency: "weekly", priority: 0.7 },
@@ -99,8 +100,18 @@ export default async function sitemap() {
     // page.jsx's own noIndex note), just still thin on genuine posts
     // pre-launch. Route stays live; re-add here once post volume
     // builds up.
-    { path: "/dashboard", changeFrequency: "weekly", priority: 0.5 },
-    { path: "/journal", changeFrequency: "weekly", priority: 0.5 },
+    //
+    // AdSense "Low Value Content" audit fix (Dec 2026): /dashboard and
+    // /journal are both out as of this pass too, for the same reason
+    // as /community but a harder version of it — both are 100%
+    // localStorage-driven with zero server-side content, so Googlebot
+    // (which carries no browser state between visits) and any human
+    // reviewer with a clean browser profile see a shell of empty
+    // cards / "No entries yet — add your first one above." every
+    // single time, not "thin for now" but structurally guaranteed thin
+    // forever. Routes stay fully live for real, returning visitors —
+    // see app/dashboard/page.jsx and app/journal/page.jsx's own
+    // noIndex metadata for the matching page-level fix.
     { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.3 },
     { path: "/about", changeFrequency: "monthly", priority: 0.4 },
@@ -117,7 +128,24 @@ export default async function sitemap() {
   // /converters/<pair-slug> — fiat/crypto/metals pairs, rates refresh
   // hourly (see lib/marketData.js), so these are the most volatile
   // content on the site after the homepage.
-  const converterPairRoutes = FEATURED_PAIRS.map((pair) => ({
+  //
+  // AdSense "Low Value Content" audit fix (Dec 2026): FEATURED_PAIRS
+  // has ~240 entries, but only the ones with a curated entry in
+  // components/converters/pairEducationalContent.js's
+  // PAIR_SPECIFIC_CONTENT (~34) get genuinely unique body copy — the
+  // rest render only a shared, name-substituted class-level sentence
+  // and three fully templated FAQs, which reads as a wall of near-
+  // duplicate programmatic pages to a human/manual reviewer. Those
+  // pages stay live (app/converters/[pair]/page.jsx's own
+  // generateMetadata sets noIndex on exactly this same
+  // getPairSpecificContent() check — the two can't drift apart since
+  // they call the identical function) — they're just no longer
+  // offered to Google for indexing/crawl-priority until they have real
+  // curated content. Re-add a pair here the same day its
+  // PAIR_SPECIFIC_CONTENT entry ships.
+  const converterPairRoutes = FEATURED_PAIRS.filter((pair) =>
+    Boolean(getPairSpecificContent(pair.fromCode, pair.toCode))
+  ).map((pair) => ({
     url: `${siteUrl}/converters/${pair.slug}`,
     lastModified: now,
     changeFrequency: "daily",

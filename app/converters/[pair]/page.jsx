@@ -31,7 +31,7 @@ import BreadcrumbStructuredData from "@/components/BreadcrumbStructuredData";
 import PopularPairs from "@/components/PopularPairs";
 import MiniCalculatorWidget from "@/components/calculators/MiniCalculatorWidget";
 import AdSlot from "@/components/AdSlot";
-import { getPairEducationalContent } from "@/components/converters/pairEducationalContent";
+import { getPairEducationalContent, getPairSpecificContent } from "@/components/converters/pairEducationalContent";
 import AmountConversionCard from "@/components/converters/AmountConversionCard";
 import AmountConverterStructuredData from "@/components/converters/AmountConverterStructuredData";
 import ZakatGoldStructuredData from "@/components/converters/ZakatGoldStructuredData";
@@ -241,10 +241,25 @@ export async function generateMetadata({ params }) {
     : `${from.code} to ${to.code} Exchange Rate Today — Live ${from.name} to ${to.name} Rate (${CURRENT_YEAR}) | OmniFin Portal`;
   const description = `${rateLabel}Live ${from.code} to ${to.code} exchange rate, updated in real time. Free instant converter for ${from.name} to ${to.name} — covers fiat, crypto and precious metals, no sign-up needed.`;
 
+  // AdSense "Low Value Content" audit fix (Dec 2026): only the curated
+  // pairs in components/converters/pairEducationalContent.js's
+  // PAIR_SPECIFIC_CONTENT get genuinely unique body copy — every other
+  // pair here (the large majority) renders only the shared, name-
+  // substituted class-level sentence plus three fully templated FAQs
+  // (buildBarePairFaqs() below), which is exactly the "near-duplicate,
+  // auto-generated page" pattern AdSense flagged. Same
+  // isConfirmedAmountPair()-gated noIndex pattern the amount-pair
+  // branch above already uses — the page stays fully live for anyone
+  // who lands on it directly, it's just no longer offered to Google
+  // for indexing until it has real curated content (see
+  // app/sitemap.js, which now also only lists the curated subset).
+  const hasCuratedContent = Boolean(getPairSpecificContent(parsed.fromCode, parsed.toCode));
+
   return buildMetadata({
     title,
     description,
     path: `/converters/${buildPairSlug(parsed.fromCode, parsed.toCode)}`,
+    noIndex: !hasCuratedContent,
   });
 }
 

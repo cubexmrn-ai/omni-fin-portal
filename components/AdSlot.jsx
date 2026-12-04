@@ -10,22 +10,27 @@
 //
 // Two states, chosen by whether NEXT_PUBLIC_ADSENSE_CLIENT_ID and a
 // `slot` id are both present:
-//   - Not configured (the current state everywhere on this site,
-//     since there's no live AdSense publisher ID yet — see
-//     public/ads.txt): renders a quiet, clearly-labeled placeholder —
-//     a thin divider, not a blank gap or a loud "ad here" box — so the
-//     layout already looks and reserves space exactly like it will
-//     once real ads go live.
+//   - Not configured (the current state everywhere on this site — see
+//     public/ads.txt's own note on the approved publisher ID; what's
+//     still missing is a real "data-ad-slot" id per placement, below):
+//     renders NOTHING (`return null`). AdSense "Low Value Content"
+//     audit fix (Dec 2026): this used to render a quiet, dashed-border
+//     "Advertisement" placeholder box so the layout wouldn't shift
+//     once ads go live. That's the right engineering instinct, but the
+//     wrong trade against a live AdSense policy review — a reviewer
+//     browsing the site today would see a visible, labeled "ad here"
+//     box on every page that never actually shows an ad, which reads
+//     as unfinished/under-construction, not ready for ad serving.
+//     Rendering nothing until a slot is truly configured means a
+//     reviewer (and every visitor) sees a complete page with no dead
+//     ad furniture; the CLS guarantee below no longer applies in this
+//     state, which is the deliberate, accepted trade (a real ad
+//     turning on later introduces its own layout shift, exactly like
+//     any other publisher's first ad does — there's no way to reserve
+//     space honestly for a box that visibly isn't there).
 //   - Configured: renders the real `<ins class="adsbygoogle">` unit
-//     and pushes it to the adsbygoogle queue on mount.
-//
-// CLEAN UX / CLS GUARANTEE: both states render the SAME outer
-// `minHeight`, set explicitly via inline style rather than left to
-// the ad network's own (often zero until it loads) box size. That
-// means turning AdSense on later — just setting the env var and a
-// real `slot` id per placement — changes what's inside this box, not
-// the box's size, so it can't introduce a layout shift (CLS) on a
-// page that was already laid out around the placeholder.
+//     and pushes it to the adsbygoogle queue on mount, with `minHeight`
+//     reserved to keep its own later load from shifting the page.
 
 import { useEffect, useRef } from "react";
 import { ADSENSE_CLIENT_ID } from "@/components/AdSense";
@@ -65,17 +70,7 @@ export default function AdSlot({
   }, [isConfigured]);
 
   if (!isConfigured) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 ${className}`}
-        style={{ minHeight }}
-        aria-hidden="true"
-      >
-        <span className="text-[11px] font-medium uppercase tracking-wide text-slate-300">
-          {label}
-        </span>
-      </div>
-    );
+    return null;
   }
 
   return (
