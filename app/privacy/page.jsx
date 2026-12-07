@@ -34,8 +34,11 @@ export default function PrivacyPolicyPage() {
       <section className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50">
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
           <nav className="text-xs text-slate-400">
+            {/* AdSense trust-consistency audit fix (Dec 2026): this
+                breadcrumb's Home link was mislabeled "Dashboard" — it
+                points at "/", the homepage, not /dashboard. */}
             <Link href="/" className="hover:text-brand-600">
-              Dashboard
+              Home
             </Link>
             <span className="mx-1.5">/</span>
             <span className="text-slate-500">Privacy Policy</span>

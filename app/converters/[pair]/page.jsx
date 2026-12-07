@@ -64,6 +64,10 @@ import { CURRENCIES } from "@/lib/currencies";
 import { WEIGHT_UNITS } from "@/lib/conversionMath";
 import { calculateZakat } from "@/lib/zakatCalculator";
 import CurrencyDigestTable from "@/components/converters/CurrencyDigestTable";
+import {
+  getBaseCurrencyDigestContent,
+  buildBaseCurrencyDigestFaqs,
+} from "@/components/converters/baseCurrencyDigestContent";
 
 export function generateStaticParams() {
   // PHASE 2/3: all three shapes this one dynamic [pair] segment now
@@ -471,6 +475,33 @@ function buildBarePairFaqs({ from, to, rate, fetchedAt }) {
  * to this file (rather than a shared helper) since every answer here
  * is built directly from the page's own amount/from/to/rate values,
  * not reusable educational content like getPairEducationalContent's. */
+// AdSense "Low Value Content" audit fix (Dec 2026, round 2): the 11
+// confirmed amount-pair pages (lib/pairSlugs.js's FEATURED_AMOUNT_PAIRS)
+// each serve one very specific real-world search — a $6.99 app
+// subscription, a round-number China-Kazakhstan trade payment, a
+// typical UK-to-Saudi worker remittance — but the page itself never
+// explained *why* that specific amount matters for that specific pair.
+// This is real, specific context per from/to pair, not per-amount
+// (the amount itself is already handled by buildAmountFaqs below),
+// covering all 3 currency pairs behind the 11 confirmed amount pages.
+const AMOUNT_GROUP_CONTEXT = {
+  "USD-ARS": {
+    heading: "Why this amount matters for USD to ARS",
+    paragraph:
+      "Small, decimal-specific dollar amounts like these are overwhelmingly searched by people checking what a digital subscription, app purchase, or one-off online payment actually costs in Argentine Pesos. Argentina has a long history of strict currency controls and parallel (\"blue-market\") exchange rates running alongside the official rate, and that policy has shifted more than once in recent years — so the gap between an official conversion and what you'd actually be charged, or could get at a street-level exchange house, can vary significantly depending on the current rules. This page shows the live mid-market rate as a consistent reference point; what you're actually billed depends on which rate your card issuer, bank, or payment processor applies.",
+  },
+  "CNY-KZT": {
+    heading: "Why this amount matters for CNY to KZT",
+    paragraph:
+      "Kazakhstan is one of China's largest Central Asian trading partners, and round, trade-scale amounts like these are typically searched by businesses and individuals handling cross-border payments, invoices, or goods purchased for resale along that corridor — not everyday retail spending. Because this is a business-payment context, the rate your bank or payment processor applies, and any transfer fees on top, can matter as much as the headline exchange rate shown here.",
+  },
+  "GBP-SAR": {
+    heading: "Why this amount matters for GBP to SAR",
+    paragraph:
+      "This pair is checked mainly by Saudi-based workers and their UK-based family or employers moving money between the two countries. A reference amount like this one is typically used to sanity-check a transfer provider's quoted rate before sending a larger, real-world sum — the Saudi Riyal itself is pegged to the US Dollar at a fixed rate, so nearly all of the movement you'll see in this specific pair over time comes from the Pound side, not the Riyal side.",
+  },
+};
+
 function buildAmountFaqs({ amount, from, to, rate, fetchedAt }) {
   const hasRate = Number.isFinite(rate);
   const convertedAmount = hasRate ? amount * rate : null;
@@ -541,6 +572,8 @@ async function AmountPairSeoPage({ amountParsed }) {
     to,
   });
 
+  const amountGroupContext = AMOUNT_GROUP_CONTEXT[`${fromCode}-${toCode}`] || null;
+
   // Same lead-with-the-specific-content ordering as the bare pair page
   // above — see that call site's comment.
   const faqs = [...pairFaqs, ...buildAmountFaqs({ amount, from, to, rate, fetchedAt })];
@@ -592,6 +625,14 @@ async function AmountPairSeoPage({ amountParsed }) {
         <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-card">
           <h2 className="text-sm font-semibold text-slate-900">About this pair</h2>
           <p className="mt-2">{pairIntro}</p>
+          {amountGroupContext && (
+            <>
+              <p className="mt-4 text-xs font-semibold text-slate-900">
+                {amountGroupContext.heading}
+              </p>
+              <p className="mt-1">{amountGroupContext.paragraph}</p>
+            </>
+          )}
           <p className="mt-3 text-xs font-semibold text-slate-900">Formula used:</p>
           <p className="mt-1 rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">
             {formulaNote}
@@ -937,6 +978,40 @@ async function BaseCurrencyDigestPage({ baseOnly }) {
       (p.toClass === "fiat" && p.toCode === baseCode)
   ).slice(0, 8);
 
+  // AdSense "Low Value Content" audit fix (Dec 2026, round 2): real,
+  // currency-specific context and FAQ content, replacing what used to
+  // be a single generic sentence above a bare rate table. See
+  // components/converters/baseCurrencyDigestContent.js for why these
+  // facts (central bank, peg vs. float, what moves the rate) are safe
+  // to state without going stale.
+  const digestContent = getBaseCurrencyDigestContent(baseCode);
+
+  // A genuine, non-fabricated "which currency has moved the most"
+  // FAQ answer, derived only from this page's own already-fetched live
+  // rows compared against each currency's own static reference rate —
+  // never a guess or a trend claim.
+  let topMover = null;
+  const diverging = rows
+    .filter((r) => Number.isFinite(r.rate))
+    .map((r) => {
+      const ref = CURRENCIES.find((c) => c.code === r.code)?.fallbackRate;
+      if (!Number.isFinite(ref) || ref === 0) return null;
+      return { ...r, pctDiff: Math.abs((r.rate - ref) / ref) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.pctDiff - a.pctDiff);
+  if (diverging.length > 0) topMover = diverging[0];
+
+  const digestFaqs = digestContent
+    ? buildBaseCurrencyDigestFaqs({
+        code: baseCode,
+        name: baseMeta.name,
+        regime: digestContent.regime,
+        rowCount: rows.length,
+        topMover,
+      })
+    : null;
+
   return (
     <>
       <BaseDigestStructuredData
@@ -979,6 +1054,18 @@ async function BaseCurrencyDigestPage({ baseOnly }) {
         </div>
       </section>
 
+      {digestContent && (
+        <section className="mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-8">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-card">
+            <h2 className="text-sm font-semibold text-slate-900">About the {baseMeta.name}</h2>
+            <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+              {digestContent.regime}
+            </p>
+            <p className="mt-3">{digestContent.about}</p>
+          </div>
+        </section>
+      )}
+
       <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <CurrencyDigestTable baseCode={baseCode} rows={rows} />
 
@@ -997,6 +1084,8 @@ async function BaseCurrencyDigestPage({ baseOnly }) {
             ))}
           </div>
         )}
+
+        {digestFaqs && <FAQAccordion title={`${baseCode} Rate Digest — FAQs`} items={digestFaqs} />}
 
         <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <Link href="/converters" className="font-medium text-brand-600 hover:text-brand-700">

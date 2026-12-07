@@ -39,7 +39,12 @@ export default function ToolsHubPage() {
       <section className="border-b border-slate-200 bg-gradient-to-b from-brand-50 via-white to-slate-50">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
           <nav className="text-xs text-slate-400">
-            <span className="hover:text-brand-600">Dashboard</span>
+            {/* AdSense trust-consistency audit fix (Dec 2026): this was
+                a bare, non-clickable <span> mislabeled "Dashboard" —
+                neither a working link nor an accurate one. */}
+            <Link href="/" className="hover:text-brand-600">
+              Home
+            </Link>
             <span className="mx-1.5">/</span>
             <span className="text-slate-500">Tools</span>
           </nav>

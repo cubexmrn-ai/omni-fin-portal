@@ -2,10 +2,28 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import UnitConverter from "@/components/UnitConverter";
 import BreadcrumbStructuredData from "@/components/BreadcrumbStructuredData";
+import FAQAccordion from "@/components/FAQAccordion";
+import GenericFaqStructuredData from "@/components/GenericFaqStructuredData";
 import { getCategoryMeta, convertUnit } from "@/lib/conversionMath";
 import { parseUnitSlug, FEATURED_UNIT_PAIRS } from "@/lib/unitSlugs";
 import { buildMetadata } from "@/lib/pageMetadata";
 import { formatNumber } from "@/lib/formatNumber";
+import { getSiteUrl } from "@/lib/siteUrl";
+import { getUnitPairContent } from "@/components/converters/unitPairContent";
+
+// AdSense "Low Value Content" audit fix (Dec 2026, round 2): a few
+// representative amounts per category for the worked-example table
+// below — chosen to be realistic for how that unit is actually used
+// (small decimal steps for temperature, round human-scale amounts for
+// everything else), not an arbitrary 1/5/10/50/100 that would look odd
+// for a temperature reading.
+const SAMPLE_AMOUNTS_BY_CATEGORY = {
+  temperature: [0, 20, 37, 100],
+  weight: [1, 5, 10, 50, 100],
+  area: [1, 5, 10, 50, 100],
+  length: [1, 5, 10, 50, 100],
+  volume: [1, 5, 10, 50, 100],
+};
 
 // Pre-render the curated high-traffic pairs at build time; any other
 // valid "<from>-to-<to>" slug still renders on-demand (ISR-style).
@@ -46,6 +64,21 @@ export default function UnitConverterSeoPage({ params }) {
   // "1 X = Y" line and the widget can never disagree.
   const oneUnitResult = convertUnit(parsed.category, 1, parsed.fromUnit, parsed.toUnit);
 
+  // Same source of truth as the "1 X = Y" line above — a small worked
+  // table of realistic amounts, computed with the exact same
+  // convertUnit() function, so it can never drift from the live widget.
+  const sampleAmounts = SAMPLE_AMOUNTS_BY_CATEGORY[parsed.category] || [1, 5, 10, 50, 100];
+  const sampleRows = sampleAmounts
+    .map((amount) => ({
+      amount,
+      result: convertUnit(parsed.category, amount, parsed.fromUnit, parsed.toUnit),
+    }))
+    .filter((row) => Number.isFinite(row.result));
+
+  const pairContent = getUnitPairContent(params.slug);
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}/converters/unit/${params.slug}`;
+
   return (
     <>
       <BreadcrumbStructuredData
@@ -55,6 +88,7 @@ export default function UnitConverterSeoPage({ params }) {
           { name: `${fromLabel} to ${toLabel}`, href: `/converters/unit/${params.slug}` },
         ]}
       />
+      {pairContent && <GenericFaqStructuredData items={pairContent.faqs} pageUrl={pageUrl} />}
 
       <section className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
@@ -110,7 +144,45 @@ export default function UnitConverterSeoPage({ params }) {
               rate), so it never changes.
             </p>
           )}
+
+          {pairContent && (
+            <>
+              <p className="mt-4 text-xs font-semibold text-slate-900">
+                Who actually needs this conversion
+              </p>
+              <p className="mt-1">{pairContent.context}</p>
+            </>
+          )}
         </div>
+
+        {sampleRows.length > 0 && (
+          <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-4 py-2 text-left">{fromLabel}</th>
+                  <th className="px-4 py-2 text-left">{toLabel}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {sampleRows.map((row) => (
+                  <tr key={row.amount}>
+                    <td className="px-4 py-2 font-mono text-slate-700">
+                      {formatNumber(row.amount, { maximumFractionDigits: 2 })} {fromLabel}
+                    </td>
+                    <td className="px-4 py-2 font-mono font-semibold text-slate-900">
+                      {formatNumber(row.result, { maximumFractionDigits: 4 })} {toLabel}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {pairContent && (
+          <FAQAccordion title={`${fromLabel} to ${toLabel} — FAQs`} items={pairContent.faqs} />
+        )}
 
         <div className="mt-6">
           <Link

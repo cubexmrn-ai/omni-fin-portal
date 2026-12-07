@@ -252,8 +252,13 @@ export default function AcademyHub() {
       <section className="border-b border-slate-200 bg-gradient-to-b from-brand-50 via-white to-slate-50">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <nav className="text-xs text-slate-400">
+            {/* Plain "Home", not t("dashboard") — same override and
+                same reason as components/Header.jsx's primary nav: that
+                i18n key literally translates to "Dashboard" in every
+                language, which collides with the real /dashboard page.
+                AdSense trust-consistency audit fix (Dec 2026). */}
             <Link href="/" className="hover:text-brand-600">
-              {t("dashboard")}
+              Home
             </Link>
             <span className="mx-1.5">/</span>
             <span className="text-slate-500">{t("academy")}</span>
