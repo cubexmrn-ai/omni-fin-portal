@@ -19,14 +19,30 @@ import { buildMetadata } from "@/lib/pageMetadata";
 // writes on every one of this project's /tools/* pages).
 export const revalidate = false;
 
+// GSC-backed AEO consolidation (Dec 2026 forensic audit, Tier 3): the
+// Queries export shows three distinct but related phrasings all
+// converging on this one page with no dedicated content for any of
+// them — "gold calculator" (pos 86.67), "gold price calculator" (pos
+// 79), and "gold sell price calculator" (pos 82.73) — plus a separate
+// question-query, "how to calculate gold making charges" (pos 84.67).
+// Rather than spin up competing pages for each phrasing (which would
+// just cannibalize this one), title/description/H1/FAQ below now
+// explicitly cover buying AND selling gold, and the making-charges
+// question is answered in its own exact phrasing in the FAQ (which
+// ToolStructuredData already turns into FAQPage JSON-LD from the same
+// FAQS array below — ensuring every page here is "one dedicated page,
+// clearly broader, still singular.")
 export const metadata = {
   ...buildMetadata({
-    title: "Gold & Jewellery Making-Charges Calculator | OmniFin Portal",
+    title: "Gold Price & Making-Charges Calculator (Buy or Sell) | OmniFin Portal",
     description:
-      "Free gold jewellery price calculator — live gold spot price by tola, gram or karat, plus making charges, GST/VAT, and an old-gold exchange credit. Built for South Asian & Gulf jewellery buyers.",
+      "Free gold calculator — live gold price by tola, gram or karat for buying new jewellery (making charges, GST/VAT) or selling/exchanging old gold at today's rate. Built for South Asian & Gulf users.",
     path: "/tools/gold-jewellery-calculator",
   }),
   keywords: [
+    "gold calculator",
+    "gold price calculator",
+    "gold sell price calculator",
     "gold jewellery calculator",
     "making charges calculator",
     "gold rate calculator with making charges",
@@ -57,6 +73,16 @@ const FAQS = [
     answer:
       "Karat measures gold purity: 24K is 99.9% pure gold, 22K is 91.67% pure, and 18K is 75% pure, with the remainder made up of other metals for durability. Lower-karat gold is priced lower per unit weight than 24K, proportional to its purity.",
   },
+  {
+    question: "How do I calculate gold making charges?",
+    answer:
+      "Making charges are calculated either as a percentage of the gold's spot value (commonly 8-25%, set by the jeweller) or as a flat rate per gram or tola. Enter your weight, karat, and either style of making charge above — this calculator adds it to the gold value automatically, before tax.",
+  },
+  {
+    question: "How do I calculate what my gold is worth to sell?",
+    answer:
+      "Selling or exchanging old gold works from the same live spot price, but with a buyback discount applied — jewellers typically credit 90-98% of fresh spot value to cover re-refining and purity-testing costs, not the full rate. Enter your gold's weight and karat above and use the old-gold exchange field to see an estimated sell/exchange value.",
+  },
 ];
 
 export default function GoldJewelleryCalculatorPage() {
@@ -86,17 +112,29 @@ export default function GoldJewelleryCalculatorPage() {
             <span className="text-slate-500">Gold &amp; Jewellery Calculator</span>
           </nav>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Gold &amp; Jewellery Price Calculator
+            Gold Price &amp; Making-Charges Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            What a piece of jewellery actually costs — live gold value, making charges, GST/VAT, and
-            an old-gold exchange credit, all in one pass.
+            One free gold calculator, two directions: what a new piece actually costs to buy — live
+            gold value, making charges, GST/VAT — or what your old gold is worth to sell or exchange
+            today, all against the same live spot rate.
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <GoldJewelleryCalculator />
+        {/* GSC-backed AEO fix (Dec 2026 forensic audit, Tier 3): moved
+            up from below the calculator/ad-slot/prose to immediately
+            under the H1, matching AeoCallout's own doc comment (meant
+            to render "at the very top... ahead of any other content")
+            and the same fix already applied to
+            /tools/loan-emi-tax-calculator. Answer updated to cover the
+            buy/sell consolidation above. */}
+        <AeoCallout answer="A gold calculator values gold from its live spot price, weight, and karat purity (22K is 91.6% pure, 18K is 75%). Buying new jewellery adds making charges (8-25% of gold value) and tax; selling or exchanging old gold instead applies a buyback discount, typically 90-98% of fresh spot value." />
+
+        <div className="mt-6">
+          <GoldJewelleryCalculator />
+        </div>
 
         <FinancialDisclaimerNote className="mt-4" />
 
@@ -166,15 +204,35 @@ export default function GoldJewelleryCalculatorPage() {
           </div>
         </div>
 
-        <div className="mt-6">
-          <AeoCallout answer="A gold jewellery price calculator values a piece from its metal weight and karat purity (e.g. 22K gold is 91.6% pure, 18K is 75%), then adds the jeweller's making charges (typically 8–25% of gold value) and applicable taxes — this tool does that live against current gold spot rates and also estimates an old-gold exchange credit, usually 90–98% of fresh spot value." />
-        </div>
-
         <FAQAccordion
           title="Gold &amp; Jewellery Pricing — Guide &amp; FAQs"
           subtitle="Making charges, old-gold exchange, and karat purity, explained."
           items={FAQS}
         />
+
+        {/* GSC-backed link-equity fix (Dec 2026 forensic audit, Tier 2):
+            same rationale as the matching block on
+            /tools/zakat-calculator — these 8 pages were orphaned
+            relative to the two tool pages whose visitors are most
+            likely to want them. */}
+        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <p className="text-sm font-bold text-slate-900">Zakat on a specific gold holding</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Already know your gold weight in tola? Jump straight to that amount&apos;s
+            nisab-checked Zakat breakdown:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[1, 5, 7.5, 10, 15, 20, 25, 50].map((tola) => (
+              <Link
+                key={tola}
+                href={`/converters/zakat-on-${tola}-tola-gold`}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+              >
+                {tola} Tola →
+              </Link>
+            ))}
+          </div>
+        </div>
 
         {/* AUDIT FIX (2026-11-30): bidirectional internal linking. */}
         <RelatedTools

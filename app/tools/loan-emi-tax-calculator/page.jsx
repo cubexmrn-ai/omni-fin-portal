@@ -97,7 +97,24 @@ export default function LoanEmiTaxCalculatorPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <LoanEmiTaxCalculator />
+        {/* GSC-backed AEO fix (Dec 2026 forensic audit, Tier 2): this
+            page ranks position 12 for the pure definitional query "what
+            is home loan emi" — real striking-distance demand, no Google
+            answer-box competing with it (unlike a currency pair) — but
+            the AeoCallout below used to sit after the calculator, the ad
+            slot, and ~700 words of prose, directly contradicting its own
+            component doc comment ("rendered at the very top... ahead of
+            any other content, so an AI answer engine or a zero-click
+            search snippet can lift a complete, self-contained answer").
+            Moved here, immediately under the H1, and tightened from
+            ~85 words to a snippet-length ~45-word direct answer — the
+            formula/tax-estimate detail it used to carry stays covered
+            in the full explainer prose below. */}
+        <AeoCallout answer="A home loan EMI (Equated Monthly Installment) is the fixed amount you pay each month toward a loan — covering both interest and principal — until it's fully repaid. It's calculated from your loan amount, interest rate, and tenure using the standard amortization formula, the same one this calculator uses." />
+
+        <div className="mt-6">
+          <LoanEmiTaxCalculator />
+        </div>
 
         <FinancialDisclaimerNote className="mt-4" />
 
@@ -115,6 +132,14 @@ export default function LoanEmiTaxCalculatorPage() {
             you borrow, r is the monthly interest rate (annual rate ÷ 12), and n is the total number
             of monthly installments. The result is a single, unchanging monthly payment for the
             full tenure — but what&apos;s inside that payment shifts dramatically over time.
+          </p>
+          <p className="mt-3">
+            <strong>Worked example:</strong> a Rs. 5,000,000 home loan at a 15% annual rate over a
+            20-year (240-month) tenure works out to an EMI of about <strong>Rs. 65,839/month</strong>.
+            Over those 20 years you&apos;d pay roughly Rs. 15,801,475 in total — more than double the
+            original Rs. 5,000,000 principal, with about Rs. 10,801,475 of that being interest alone.
+            Use the calculator above with your own numbers; this is illustrative, not a quote from
+            any specific lender.
           </p>
           <p className="mt-3">
             In the first year of a long-tenure loan, most of each EMI goes toward interest, not
@@ -156,10 +181,6 @@ export default function LoanEmiTaxCalculatorPage() {
               <li>Tax estimate basis: Pakistan FY2026-27 salaried-individual slabs</li>
             </ul>
           </div>
-        </div>
-
-        <div className="mt-6">
-          <AeoCallout answer="A loan EMI is calculated as EMI = P × r × (1 + r)ⁿ / ((1 + r)ⁿ − 1), where P is the principal borrowed, r is the monthly interest rate (annual rate ÷ 12), and n is the total number of monthly installments — this fixed payment covers both interest and principal so the loan is fully paid off by the end of its tenure. This tool also estimates Pakistan salaried-individual income tax using the FY2026-27 slab rates." />
         </div>
 
         <FAQAccordion

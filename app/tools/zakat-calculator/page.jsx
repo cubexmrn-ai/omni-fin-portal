@@ -165,6 +165,32 @@ export default function ZakatCalculatorPage() {
           items={FAQS}
         />
 
+        {/* GSC-backed link-equity fix (Dec 2026 forensic audit, Tier 2):
+            the 8 /converters/zakat-on-<N>-tola-gold pages have genuine
+            worked-example content (added in the Dec 2026 content-depth
+            pass) but were sitting at position 50-85 in Search Console
+            despite that — they were orphaned relative to the one page
+            whose own visitors are most likely to want them. This is the
+            first inbound link into any of them from this calculator. */}
+        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <p className="text-sm font-bold text-slate-900">Zakat on a specific gold holding</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Already know your gold weight in tola? Jump straight to that amount&apos;s
+            nisab-checked breakdown:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[1, 5, 7.5, 10, 15, 20, 25, 50].map((tola) => (
+              <Link
+                key={tola}
+                href={`/converters/zakat-on-${tola}-tola-gold`}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+              >
+                {tola} Tola →
+              </Link>
+            ))}
+          </div>
+        </div>
+
         {/* AUDIT FIX (2026-11-30): bidirectional internal linking — the
             matching pillar guide already links to this calculator, but
             this page had no link back (the only href on the whole page

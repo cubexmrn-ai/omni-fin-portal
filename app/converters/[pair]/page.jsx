@@ -423,6 +423,35 @@ export default async function CurrencyPairSeoPage({ params }) {
 
         <FAQAccordion title={`${from.code} to ${to.code} — FAQs`} items={faqs} />
 
+        {/* GSC-backed link-equity fix (Dec 2026 forensic audit, Tier 2):
+            this template is this site's single highest-impression page
+            type, but had no outbound link into the household financial
+            tools suite — all the inbound equity on this page was being
+            spent purely on other converter pages. */}
+        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <p className="text-sm font-bold text-slate-900">Other free financial tools</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href="/tools/zakat-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Zakat Calculator →
+            </Link>
+            <Link
+              href="/tools/gold-jewellery-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Gold &amp; Jewellery Calculator →
+            </Link>
+            <Link
+              href="/tools/loan-emi-tax-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Loan EMI Calculator →
+            </Link>
+          </div>
+        </div>
+
         <RelatedAmountLinks
           amountPairs={getFeaturedAmountPairsFor(fromCode, toCode)}
           currentSlug={slug}
@@ -485,6 +514,19 @@ function buildBarePairFaqs({ from, to, rate, fetchedAt }) {
 // (the amount itself is already handled by buildAmountFaqs below),
 // covering all 3 currency pairs behind the 11 confirmed amount pages.
 const AMOUNT_GROUP_CONTEXT = {
+  // Added alongside the Phase 10 (Dec 2026) GSC-confirmed amount-pair
+  // promotions in lib/pairSlugs.js — EUR-PKR has no entry in
+  // pairEducationalContent.js's curated PAIR_SPECIFIC_CONTENT (unlike
+  // USD-PKR, AED-PKR, SAR-PKR, KWD-PKR, and GBP-PKR, which all do), so
+  // without this its two newly-confirmed amount pages (100, 1000)
+  // would otherwise ship with only the generic class-level fallback
+  // sentence — exactly the thin-content pattern this project has
+  // worked to eliminate everywhere else.
+  "EUR-PKR": {
+    heading: "Why this amount matters for EUR to PKR",
+    paragraph:
+      "The Eurozone has a smaller but real Pakistani diaspora, concentrated in countries like Germany, Italy, and Spain, and round reference amounts like these are typically checked by workers and students comparing a transfer provider's quoted rate against the live mid-market figure before sending money home, or by families back in Pakistan estimating what an incoming transfer is worth in rupees.",
+  },
   "USD-ARS": {
     heading: "Why this amount matters for USD to ARS",
     paragraph:
@@ -1086,6 +1128,34 @@ async function BaseCurrencyDigestPage({ baseOnly }) {
         )}
 
         {digestFaqs && <FAQAccordion title={`${baseCode} Rate Digest — FAQs`} items={digestFaqs} />}
+
+        {/* GSC-backed link-equity fix (Dec 2026 forensic audit, Tier 2) —
+            same rationale as the matching block on the bare pair page
+            above: a direct link into the specific tools, not just the
+            general /tools hub link already below. */}
+        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <p className="text-sm font-bold text-slate-900">Other free financial tools</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href="/tools/zakat-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Zakat Calculator →
+            </Link>
+            <Link
+              href="/tools/gold-jewellery-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Gold &amp; Jewellery Calculator →
+            </Link>
+            <Link
+              href="/tools/loan-emi-tax-calculator"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-50"
+            >
+              Loan EMI Calculator →
+            </Link>
+          </div>
+        </div>
 
         <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <Link href="/converters" className="font-medium text-brand-600 hover:text-brand-700">
