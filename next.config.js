@@ -48,6 +48,43 @@ const nextConfig = {
       },
     ];
   },
+
+  // DEFENSE-IN-DEPTH (Dec 10 2026 AdSense forensic re-audit): the
+  // apex->www redirect was already fixed in middleware.js (Dec 9 2026
+  // commit, see that file's header comment) and a live fetch of both
+  // https://omnifinportal.com/ads.txt and https://www.omnifinportal.com/ads.txt
+  // confirms plain-text 200 responses with no redirect wrapper — so
+  // this isn't believed to be the active root cause of a recurring
+  // "Not found" badge (that's far more likely AdSense's own dashboard
+  // status lagging its last crawl). Added anyway, explicitly, so
+  // Content-Type/Cache-Control for these three machine-readable files
+  // are never left to Vercel/Next's static-file defaults: pins
+  // text/plain for ads.txt (robots.txt and sitemap.xml already get a
+  // correct type from Next's own robots.js/sitemap.js conventions, but
+  // are included here too for one single source of truth) and a short
+  // public max-age so a crawler is never served a stale cached copy
+  // for long after a real content change, while still allowing normal
+  // edge caching (no no-store, which would hurt nothing here but also
+  // buys nothing).
+  async headers() {
+    return [
+      {
+        source: "/ads.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600" },
+        ],
+      },
+      {
+        source: "/robots.txt",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+      {
+        source: "/sitemap.xml",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
